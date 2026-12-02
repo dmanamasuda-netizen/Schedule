@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>実習生・研修生スケジュール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script>
+// ▼ Google Apps Script のウェブアプリURL（https://script.google.com/macros/s/…/exec）をここに入れる
+var BACKEND_URL = "https://script.google.com/macros/s/AKfycbw_CqzY3KEVrTNrsSQC49ApxQNYr5NZ3OGUWluyeI7g1ClK1fB9odXETzC-CYWnSkUL/exec";
+</script>
+<style>
+/* VOICE: 業務用の在籍管理表。落ち着いて、数字がすぐ読める。
+   IDEA: 工場の掲示板に貼る年間の在籍計画表。
+   PICTURE: 種別ごとの色の横棒が並ぶ在籍スケジュール（ガント）と、月ごとの在籍人数の棒。
+   COLOUR and TYPE: 白地と黒字、Excelと同じ4種別の色、今月は黄色。Noto Sans JP、数字は Space Grotesk。
+   LAYOUT: 上に数字と人数グラフ、その下に絞り込みと全幅のスケジュール。氏名を押すと詳細。 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181c,#e9ebef);--mut:light-dark(#5e6570,#9aa2ad);--line:light-dark(#e3e6ea,#2a2f36);--soft:light-dark(#f4f6f8,#1b1f24);
+--c1:#2F5597;--c1l:light-dark(#B4C7E7,#3d4f6e);--c2:#548235;--c2l:light-dark(#C5E0B4,#3e5532);--c3:#C55A11;--c3l:light-dark(#F8CBAD,#6b4128);--c4:#7030A0;--c4l:light-dark(#D9C3E9,#4d3460);--now:light-dark(#FFD966,#8a7320);--nowbg:light-dark(rgba(255,217,102,.25),rgba(255,217,102,.1));--warn:#C00000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.num{font-family:"Space Grotesk","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+header.band{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:12px}
+h1{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0;text-wrap:balance}
+.sub{color:var(--mut);font-size:13px;margin-top:6px}
+.btn{white-space:nowrap;font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,.nm:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+#dlmsg{font-size:13px;color:var(--mut);margin-top:6px;min-height:1.2em;text-align:right}
+.kpis{display:grid;grid-template-columns:minmax(0,360px);gap:12px;padding-top:0}
+.k{background:var(--soft);border-radius:10px;padding:14px 16px}
+.k b{display:block;font-size:clamp(26px,3.2vw,38px);line-height:1.1}
+.k span{font-size:13px;color:var(--mut)}
+.k.alert b{color:var(--warn)}
+.chartwrap{padding-top:0}
+.sched{padding-top:4px}.sched h2{font-size:17px;margin:0 0 8px}
+.fig{position:relative;height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+input[type=search]{font:inherit;font-size:16px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(260px,100%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin-bottom:10px}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.hatch{background:repeating-linear-gradient(135deg,var(--c2l) 0 4px,transparent 4px 7px)}
+.gantt{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:72vh;position:relative}
+table{border-collapse:separate;border-spacing:0;width:max-content}
+th,td{padding:0;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--soft);z-index:3;font-weight:500;color:var(--mut)}
+thead tr:nth-child(2) th{top:26px}
+.lc{position:sticky;left:0;background:var(--bg);z-index:2;width:380px;min-width:380px;border-right:1px solid var(--line)}
+thead .lc{z-index:4;background:var(--soft)}
+.yr{height:26px;text-align:left;padding-left:6px;border-left:1px solid var(--line);font-weight:700;color:var(--ink)}
+.mo{height:24px;width:28px;min-width:28px;text-align:center;font-size:11px}
+.mo.cur{background:var(--now);color:#000;font-weight:700}
+.grp td{background:var(--soft);font-weight:700;font-size:12px;height:26px;padding-left:10px}
+.grp .lc{background:var(--soft)}
+.pr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;height:34px;padding:0 8px}
+.job{font-size:11px;color:var(--mut);text-align:center}
+.nm{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis;font-weight:500;border-radius:4px}
+.nm:hover{text-decoration:underline}
+.stg{width:104px;display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:2px 6px;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.sel{-webkit-appearance:none;appearance:none;font:inherit;font-size:12px;font-weight:700;min-height:28px;width:104px;border-radius:6px;border:1px solid transparent;padding:0 20px 0 8px;cursor:pointer;background-color:var(--bg);color:var(--ink);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 50%,calc(100% - 7px) 50%;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+.sel option{background:#fff;color:#000;font-weight:500}
+.sel.none{border:1.5px dashed var(--warn);color:var(--warn);font-weight:500}
+.sync{font-size:12px;color:var(--mut);margin:0 0 8px}
+.stg.none{border:1px dashed var(--warn);color:var(--warn);font-weight:500}
+.tl{position:relative;height:34px}
+.bar{position:absolute;top:8px;height:18px;border-radius:4px}
+.ret{position:absolute;top:5px;height:24px;width:3px;border-radius:2px;background:var(--ink)}
+.nowcol{position:absolute;top:0;bottom:0;background:var(--nowbg);pointer-events:none}
+.ystart{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.tot td{height:26px;font-size:11px;text-align:center;background:var(--soft)}
+.tot .lc{text-align:right;padding-right:10px;font-weight:700;font-size:12px}
+.tot td.over{color:var(--warn);font-weight:700}
+dialog{border:0;border-radius:14px;padding:0;width:min(460px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dh{padding:18px 20px;color:#fff}
+.dh h3{margin:0;font-size:19px;line-height:1.25}
+.dh div{font-size:13px;opacity:.9;margin-top:4px}
+dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;margin:0;padding:18px 20px}
+dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dfoot{padding:0 20px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;font-size:12px;color:var(--mut)}
+.fm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:16px 20px}
+.fm label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.fm label.w{grid-column:1/-1}
+.fm textarea{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fm input,.fm select{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fm :disabled{opacity:.55;cursor:not-allowed}
+.fm .req{color:var(--warn)}
+.ferr{color:var(--warn);font-size:13px;padding:0 20px;min-height:1.2em}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn.danger{background:var(--bg);color:var(--warn);border-color:var(--warn)}
+.newtag{font-size:10px;font-weight:700;color:#fff;background:#4c8dff;border-radius:3px;padding:1px 4px;margin-right:4px;vertical-align:1px}
+#add{background:#4c8dff;border-color:#4c8dff;color:#fff;font-weight:700}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+@media(max-width:720px){.kpis{grid-template-columns:minmax(0,1fr)}.lc{width:210px;min-width:210px}.pr{grid-template-columns:minmax(0,1fr) auto}#dlmsg{text-align:left}.job{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:opacity .2s}}
+
+.gate{max-width:420px;width:calc(100% - 32px);margin:12vh auto 0;padding:28px 24px;border:1px solid var(--line);border-radius:14px}
+.gate h1{font-size:24px}.gate p{color:var(--mut);font-size:14px}
+.gate form{display:flex;gap:8px;margin-top:14px}.gate input{font:inherit;font-size:18px;min-height:46px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1;letter-spacing:.2em}
+#pinm{color:var(--warn);font-size:13px;min-height:1.3em;margin-top:8px}
+</style>
+</head>
+<body>
+<p class="sync" id="boot" style="padding:24px max(4vw,16px)">読み込んでいます…</p>
+<div id="app" hidden>
+<header class="band">
+  <div>
+    <h1>実習生・研修生 在籍スケジュール</h1>
+    <div class="sub">氏名を押すと詳細・編集が開きます</div>
+  </div>
+  <div>
+    <button class="btn" id="dl" type="button" disabled>⬇ Excelをダウンロード</button>
+    <div id="dlmsg">最新の内容でExcel（.xlsx）を作ります</div>
+  </div>
+</header>
+<section class="band kpis" id="kpis"></section>
+<section class="band sched">
+  <h2>在籍スケジュール</h2>
+  <div class="tools" id="tools"></div>
+  <div class="legend" id="legend"></div>
+  <p class="sync" id="sync"></p>
+  <div class="gantt" id="gantt"></div>
+  <p class="note">バーは予定の在籍期間（転勤者2年・実習生3年など）で、帰国日が決まっている人は帰国日（黒い線）まで、特定技能の斜線は在留期限（最長）までです。ページで追加した人は、ダウンロードしたExcelでは各種別の「追加枠」（5名まで）に入ります。</p>
+</section>
+</div>
+<dialog id="dlg"><div id="dbody"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const CAT={'転勤者':['--c1','--c1l'],'特定技能':['--c2','--c2l'],'技能実習':['--c3','--c3l'],'育成就労':['--c4','--c4l']};
+const CATS=Object.keys(CAT);
+const STG={'IMO人選中':['#BFBFBF','#000'],'機構審査中':['#F4B183','#000'],'入管審査中':['#FFD966','#000'],'出国手続中':['#70AD47','#fff']};
+const DUR={'転勤者':24,'技能実習':35,'育成就労':35,'特定技能':0};
+const Y0=2025,NM=96;
+const today=new Date();const T=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const curIdx=(T.getFullYear()-Y0)*12+T.getMonth();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=s=>{const d=pd(s);return d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:(s||'')};
+const ym=s=>{const d=pd(s);return d?`${d.getFullYear()}/${d.getMonth()+1}`:''};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const prep=p=>{p.A=pd(p.a);p.R=pd(p.r);p.B=p.R||pd(p.b);p.V=p.R?null:pd(p.v);p.future=!!(p.A&&p.A>T);return p};
+const mIdx=d=>(d.getFullYear()-Y0)*12+d.getMonth();
+const months=[...Array(NM)].map((_,i)=>new Date(Y0,i,1));
+const ci=Math.max(0,Math.min(NM-1,curIdx));
+const ml=i=>`${months[i].getFullYear()}年${months[i].getMonth()+1}月`;
+function inMonth(p,m){if(!p.A||p.A>m)return false;if(p.B&&m<=p.B)return true;if(p.c==='特定技能'&&p.V&&m<=p.V&&(!p.B||m>p.B))return true;return false}
+
+/* state (memory only: nothing is saved on this device) */
+let BASE0=[],BASE=[],SPARE={},NEW=[],ALL=[],EDITS={},STATE={},XLSX='',counts=[],CANW=false,updated='';
+const $=id=>document.getElementById(id);
+const sync=$('sync');
+
+async function api(body){
+ const r=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+ if(!r.ok)throw{code:'network'};
+ const j=await r.json();if(!j.ok)throw{code:j.error||'error'};return j}
+function apply(st){
+ STATE={};for(const k in (st.status||{}))if(STG[st.status[k]])STATE[k]=st.status[k];
+ EDITS=st.edits||{};
+ NEW=(st.people||[]).map(v=>prep({...v,id:'new-'+v.docId,isNew:true,c:CATS.includes(v.c)?v.c:'技能実習'}));
+ updated=st.updated||'';rebuild();render()}
+function rebuild(){
+ BASE=BASE0.map(p=>{const e=EDITS[p.id];return prep(e?{...p,...e,edited:true}:{...p})});
+ ALL=[];for(const c of CATS){ALL.push(...BASE.filter(p=>p.c===c));ALL.push(...NEW.filter(p=>p.c===c).sort((x,y)=>(x.g||'').localeCompare(y.g||'','ja')||(x.created||'').localeCompare(y.created||'')))}
+ counts=months.map(m=>{let n=0,f=0;for(const p of ALL)if(inMonth(p,m)){n++;if(p.s==='女')f++}return{n,f}});
+ $('kpis').innerHTML=`<div class="k"><b class="num">${counts[ci].n}名</b><span>現在（${ml(ci)}）の在籍人数・うち女性 ${counts[ci].f}名</span></div>`}
+
+/* tools */
+let fCat='全員',q='',onlyPre=false;
+const tools=$('tools');
+tools.innerHTML=['全員',...CATS].map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===fCat}">${c!=='全員'?`<span class="dot" style="background:var(${CAT[c][0]})"></span>`:''}${esc(c)}</button>`).join('')+
+ `<button class="chip" type="button" id="pre" aria-pressed="false">入国前のみ</button><input type="search" id="q" placeholder="氏名・担当で検索" aria-label="氏名・担当で検索"><button class="chip" type="button" id="add" hidden>＋ 新規の方を追加</button><button class="chip" type="button" id="rl">↻ 最新にする</button>`;
+tools.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){fCat=b.dataset.c;tools.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
+ if(e.target.closest('#pre')){onlyPre=!onlyPre;e.target.closest('#pre').setAttribute('aria-pressed',onlyPre);render()}
+ if(e.target.closest('#add'))openForm(null);
+ if(e.target.closest('#rl'))refresh(true)});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('legend').innerHTML=CATS.map(k=>`<span><i style="background:var(${CAT[k][0]})"></i>${k}</span>`).join('')+
+ `<span><i style="background:var(--c1l)"></i>薄い色＝入国前</span><span><i class="hatch"></i>特定技能の延長可能期間</span><span><i style="background:var(--now)"></i>今月</span><span><i style="background:var(--ink);width:4px"></i>帰国日</span>`+
+ Object.entries(STG).map(([k,[b]])=>`<span><i style="background:${b}"></i>${k}</span>`).join('');
+
+/* gantt */
+const g=$('gantt');
+function bar(p){const out=[];const col=CAT[p.c]||CAT['技能実習'];
+ const pos=(s,e)=>{const a=Math.max(0,mIdx(s)),b=Math.min(NM-1,mIdx(e));if(b<a)return null;return[a/NM*100,(b-a+1)/NM*100]};
+ if(p.A&&p.B){const r=pos(p.A,p.B);if(r)out.push(`<div class="bar" style="left:${r[0]}%;width:${r[1]}%;background:var(${p.future?col[1]:col[0]})" title="${esc(ym(p.a)+'〜'+(p.R?ym(p.r)+'（帰国）':ym(p.b)))}"></div>`)}
+ if(p.R&&mIdx(p.R)>=0&&mIdx(p.R)<NM)out.push(`<div class="ret" style="left:calc(${(mIdx(p.R)+1)/NM*100}% - 2px)" title="帰国日 ${esc(fmt(p.r))}"></div>`);
+ if(p.c==='特定技能'&&p.A&&p.V){const s=p.B?new Date(p.B.getFullYear(),p.B.getMonth()+1,1):p.A;const r=pos(s,p.V);if(r)out.push(`<div class="bar hatch" style="left:${r[0]}%;width:${r[1]}%" title="在留期限（最長）${esc(fmt(p.v))}"></div>`)}
+ return out.join('')}
+function stage(p,i){const cur=STATE[p.id]??p.st;
+ if(CANW&&(p.future||cur)){const[b,f]=STG[cur]||['',''];return`<select class="sel${cur?'':' none'}" data-s="${i}" aria-label="${esc(p.n)}の入国前の状況" style="${cur?`background-color:${b};color:${f};border-color:${b}`:''}"><option value="">${cur?'（入国済・空欄に戻す）':'状況 未選択'}</option>${Object.entries(STG).map(([k,[ob,of]])=>`<option value="${k}"${k===cur?' selected':''} style="background:${ob};color:${of}">${k}</option>`).join('')}</select>`}
+ if(cur){const[b,f]=STG[cur]||['#ccc','#000'];return`<span class="stg" style="background:${b};color:${f}">${esc(cur)}</span>`}
+ return p.future?'<span class="stg none">状況 未選択</span>':''}
+const TW=NM*28;
+function render(){
+ if(!BASE0.length){g.innerHTML='';return}
+ const rows=ALL.map((p,i)=>({p,i})).filter(({p})=>(fCat==='全員'||p.c===fCat)&&(!onlyPre||p.future)&&(!q||(p.n+' '+p.j).toLowerCase().includes(q)));
+ let h='<table><thead><tr><th class="lc" rowspan="2" style="text-align:left;padding-left:10px">氏名</th>';
+ for(let y=0;y<NM/12;y++)h+=`<th class="yr num" colspan="12">${Y0+y}年</th>`;
+ h+='</tr><tr>'+months.map((m,i)=>`<th class="mo num${i===curIdx?' cur':''}">${m.getMonth()+1}</th>`).join('')+'</tr></thead><tbody>';
+ let lastG='';
+ const lines=[...Array(NM/12)].map((_,y)=>`<span class="ystart" style="left:${y*12/NM*100}%"></span>`).join('');
+ const nowc=curIdx>=0&&curIdx<NM?`<span class="nowcol" style="left:${curIdx/NM*100}%;width:${100/NM}%"></span>`:'';
+ for(const{p,i}of rows){const key=p.c+' '+(p.g||'');
+  if(key!==lastG){lastG=key;h+=`<tr class="grp"><td class="lc"><span class="dot" style="background:var(${(CAT[p.c]||CAT['技能実習'])[0]});margin-right:6px"></span>${esc(p.c)}　${esc(p.g||'')}</td><td colspan="${NM}"></td></tr>`}
+  h+=`<tr><td class="lc"><div class="pr"><span class="job">${esc(p.j)}</span><button class="nm" type="button" data-i="${i}" title="${esc(p.n)}">${p.isNew?'<span class="newtag">追加</span>':''}${esc(p.n)}</button>${stage(p,i)}</div></td><td colspan="${NM}" style="width:${TW}px"><div class="tl">${lines}${nowc}${bar(p)}</div></td></tr>`}
+ if(!rows.length)h+=`<tr><td class="lc" style="padding:14px 10px;color:var(--mut)">該当する人はいません</td><td colspan="${NM}"></td></tr>`;
+ h+='<tr class="tot"><td class="lc">在籍人数</td>'+counts.map(c=>`<td class="num${c.n>45?' over':''}">${c.n||''}</td>`).join('')+'</tr>';
+ h+='<tr class="tot"><td class="lc">うち女性</td>'+counts.map(c=>`<td class="num${c.f>23?' over':''}">${c.f||''}</td>`).join('')+'</tr>';
+ const sl=g.scrollLeft,st=g.scrollTop;g.innerHTML=h+'</tbody></table>';g.scrollLeft=sl;g.scrollTop=st}
+
+/* detail */
+const dlg=$('dlg'),db=$('dbody');
+function openDetail(p){const col=CAT[p.c]||CAT['技能実習'];
+ const f=[['担当業務',p.j],['性別',p.s],['入国前の状況',(STATE[p.id]??p.st)||(p.future?'未選択':'入国済')],['入国日',fmt(p.e)],['入社日',fmt(p.jn)],['予定の在籍期間',p.A?`${ym(p.a)} 〜 ${ym(p.b)||'—'}`:''],['在留期限（最長）',fmt(p.v)],['帰国日',fmt(p.r)],['備考/経歴',p.nt]];
+ const acts=!CANW?'':p.isNew?`<button class="btn danger" type="button" id="del">削除</button><button class="btn ghost" type="button" id="ed">編集</button>`:`${p.edited?'<button class="btn ghost" type="button" id="rv">元に戻す</button>':''}<button class="btn ghost" type="button" id="ed">編集</button>`;
+ db.innerHTML=`<div class="dh" style="background:var(${col[0]})"><h3>${esc(p.n)}</h3><div>${esc(p.c)}　${esc(p.g||'')}${p.isNew?'　（ページで追加）':p.edited?'　（ページで変更）':''}</div></div><dl>${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)||'<span style="color:var(--mut)">—</span>'}</dd>`).join('')}</dl><div class="ferr" id="ferr"></div><div class="dfoot"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${acts}<button class="btn" type="button" id="cl">閉じる</button></span></div>`;
+ db.dataset.id=p.id;if(!dlg.open)dlg.showModal();$('cl').focus()}
+g.addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)openDetail(ALL[+b.dataset.i])});
+db.addEventListener('click',async e=>{const id=e.target.id;
+ if(id==='cl'||id==='fc'){dlg.close();return}
+ const p=ALL.find(x=>x.id===db.dataset.id);if(!p)return;
+ if(id==='ed')openForm(p);
+ if(id==='del'||id==='rv'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=id==='del'?'本当に削除':'本当に元に戻す';return}
+  e.target.disabled=true;
+  try{const r=id==='del'?await api({action:'deletePerson',docId:p.docId}):await api({action:'revert',id:p.id});apply(r.state);dlg.close()}
+  catch(err){$('ferr').textContent=msgOf(err);e.target.disabled=false}}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const msgOf=err=>err&&err.code==='invalid'?'入力内容を確認してください。':'保存できませんでした。通信状態を確認してもう一度お試しください。';
+
+/* form */
+const mv=s=>s?s.slice(0,7):'';
+function openForm(p){const base=!!(p&&!p.isNew);const v=p||{c:'技能実習',g:'',j:'',n:'',s:'',e:'',jn:'',a:'',b:'',v:'',r:'',nt:''};
+ const opt=(arr,cur)=>arr.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(x||'—')}</option>`).join('');
+ db.innerHTML=`<div class="dh" style="background:#4c8dff"><h3>${base?'内容を編集':p?'追加した人を編集':'新規の方を追加'}</h3><div>保存すると全員の画面とExcelのダウンロードに反映されます</div></div>
+ <form id="pf" class="fm" novalidate>
+ <label>種別<select name="c"${base?' disabled':''}>${opt(CATS,v.c)}</select></label>
+ <label>期<input name="g" value="${esc(v.g)}" placeholder="例：14期生" maxlength="20"${base?' disabled':''}></label>
+ <label class="w">氏名 <span class="req">必須</span><input name="n" value="${esc(v.n)}" required maxlength="60" placeholder="名簿と同じ表記（例：DELA CRUZ JUAN SANTOS）"></label>
+ <label>担当業務<input name="j" value="${esc(v.j)}" maxlength="20" placeholder="例：CNC"></label>
+ <label>性別<select name="s">${opt(['','男','女'],v.s)}</select></label>
+ <label>入国日<input name="e" value="${esc(fmt(v.e))}" placeholder="例：2027/3/1 または 2027年8月頃" maxlength="40"></label>
+ <label>入社日<input type="date" name="jn" value="${esc(v.jn)}"></label>
+ <label>開始月（バーの始まり）<input type="month" name="a" value="${esc(mv(v.a))}"></label>
+ <label>終了月（バーの終わり）<input type="month" name="b" value="${esc(mv(v.b))}"></label>
+ <label>在留期限（最長）<input type="date" name="v" value="${esc(v.v)}"></label>
+ <label>帰国日<input type="date" name="r" value="${esc(v.r)}"></label>
+ <label class="w">備考/経歴<textarea name="nt" rows="4" maxlength="1000" placeholder="例：2019〜2022 CNC旋盤オペレーター（セブ）／夜勤可">${esc(v.nt)}</textarea></label>
+ </form><div class="ferr" id="ferr"></div>
+ <div class="dfoot"><span>終了月は開始月から自動で入ります（転勤者2年・実習生3年）</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="fc">やめる</button><button class="btn" type="button" id="fs">保存</button></span></div>`;
+ db.dataset.id=p?p.id:'';if(!dlg.open)dlg.showModal();
+ const fm=$('pf');fm.n.focus();
+ let autoB=!v.b;
+ const pe=t=>{t=t.trim();const m=t.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);if(!m)return t;const d=new Date(+m[1],+m[2]-1,+m[3]);return isNaN(d)?t:iso(d)};
+ const fill=()=>{const a=fm.a.value,d=DUR[fm.c.value];if(!autoB||!a||!d)return;const[y,m]=a.split('-').map(Number);const e=new Date(y,m-1+d,1);fm.b.value=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}`};
+ fm.b.addEventListener('input',()=>{autoB=false});fm.a.addEventListener('input',fill);fm.c.addEventListener('change',fill);
+ $('fs').onclick=async ev=>{const er=$('ferr');const n=fm.n.value.trim();
+  if(!n){er.textContent='氏名を入力してください';fm.n.focus();return}
+  if(fm.a.value&&fm.b.value&&fm.b.value<fm.a.value){er.textContent='終了月が開始月より前になっています';return}
+  const lastDay=s=>{if(!s)return'';const[y,m]=s.split('-').map(Number);return iso(new Date(y,m,0))};
+  const body={c:fm.c.value,g:fm.g.value.trim(),j:fm.j.value.trim(),n,s:fm.s.value,e:pe(fm.e.value),jn:fm.jn.value,a:fm.a.value?fm.a.value+'-01':'',b:lastDay(fm.b.value),v:fm.v.value,r:fm.r.value,nt:fm.nt.value.trim()};
+  ev.target.disabled=true;er.textContent='保存しています…';
+  try{let r;if(base){delete body.c;delete body.g;r=await api({action:'saveEdit',id:p.id,body})}else r=await api({action:'savePerson',docId:p?p.docId:'',body});apply(r.state);dlg.close()}
+  catch(err){er.textContent=msgOf(err);ev.target.disabled=false}}}
+
+/* status select */
+const busy={};
+g.addEventListener('change',async e=>{const sel=e.target.closest('.sel');if(!sel)return;const p=ALL[+sel.dataset.s];const v=sel.value;
+ if(busy[p.id])return;busy[p.id]=1;sel.disabled=true;
+ try{const r=await api({action:'setStatus',id:p.id,stage:v});apply(r.state)}
+ catch(err){sync.textContent=msgOf(err);render()}
+ finally{busy[p.id]=0}});
+
+/* load & refresh */
+async function refresh(manual){try{const r=await api({action:'state'});apply(r.state);sync.textContent=`最新の内容です（${new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})} 取得）。ほかの人の変更は「↻ 最新にする」か1分ごとに反映されます。`}catch(err){if(manual)sync.textContent=msgOf(err)}}
+(async()=>{const m=$('boot');
+ if(!BACKEND_URL){m.textContent='設定が終わっていません（BACKEND_URL が空です）。管理者に連絡してください。';return}
+ for(let k=0;k<3;k++){try{const r=await api({action:'load'});BASE0=r.base.filter(p=>!p.spare);SPARE={};for(const p of r.base)if(p.spare)(SPARE[p.c]=SPARE[p.c]||[]).push(p.row);XLSX=r.xlsx;CANW=true;
+  m.remove();$('app').hidden=false;$('add').hidden=false;apply(r.state);
+  sync.textContent='状況は名前の右のリストで選べます。氏名を押すと内容を編集でき、「＋ 新規の方を追加」で人を追加できます。';
+  requestAnimationFrame(()=>{g.scrollLeft=Math.max(0,380+curIdx*28-g.clientWidth/2)});
+  $('dl').disabled=false;setInterval(()=>{if(!dlg.open&&!document.hidden)refresh(false)},60000);return}
+ catch(err){await new Promise(r=>setTimeout(r,1500))}}
+ m.textContent='読み込めませんでした。通信状態を確認して、ページを開き直してください。'})();
+
+/* Excel download */
+const serial=s=>{const d=pd(s);return d?(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/86400000:null};
+function setCell(x,ref,val){const re=new RegExp('<c r="'+ref+'"([^>]*?)(?:/>|>[\\s\\S]*?</c>)');
+ return x.replace(re,(m,a)=>{a=a.replace(/\s+t="[^"]*"/,'');if(val===''||val==null)return`<c r="${ref}"${a}/>`;
+  if(typeof val==='number')return`<c r="${ref}"${a}><v>${val}</v></c>`;return`<c r="${ref}"${a} t="inlineStr"><is><t>${esc(val)}</t></is></c>`})}
+async function buildXlsx(){const s=atob(XLSX),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);let overflow=0;
+ const z=await JSZip.loadAsync(u);const f='xl/worksheets/sheet1.xml';let x=await z.file(f).async('string');
+ const rowOf={};for(const p of BASE)rowOf[p.id]=p.row;const dt=v=>serial(v)??(v||'');
+ for(const p of BASE){if(!p.edited)continue;for(const[col,val]of[['C',p.j],['D',p.n],['E',p.s],['G',dt(p.e)],['H',dt(p.jn)],['I',dt(p.a)],['J',dt(p.b)],['K',dt(p.v)],['L',dt(p.r)],['M',p.nt]])x=setCell(x,col+p.row,val)}
+ for(const c of CATS){const list=ALL.filter(p=>p.isNew&&p.c===c),rows=SPARE[c]||[];
+  list.forEach((p,k)=>{if(k>=rows.length){overflow++;return}const r=rows[k];rowOf[p.id]=r;
+   for(const[col,val]of[['C',p.j],['D',p.n],['E',p.s],['G',dt(p.e)],['H',dt(p.jn)],['I',dt(p.a)],['J',dt(p.b)],['K',dt(p.v)],['L',dt(p.r)],['M',[p.g,p.nt].filter(Boolean).join('／')]])x=setCell(x,col+r,val)})}
+ for(const id in STATE){if(rowOf[id])x=setCell(x,'F'+rowOf[id],STATE[id])}
+ z.file(f,x);return{blob:await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),overflow}}
+$('dl').addEventListener('click',async()=>{const b=$('dl'),m=$('dlmsg');b.disabled=true;m.textContent='作成しています…';
+ try{await refresh(false);const{blob,overflow}=await buildXlsx();const d=new Date();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`実習生・研修生スケジュール表_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  m.textContent=overflow?`ダウンロードしました（追加枠が足りず ${overflow}名 はExcelに入っていません）`:'ダウンロードしました（A3用紙1枚に収まる印刷設定）'}
+ catch(e){m.textContent='Excelを作れませんでした。もう一度お試しください。'}finally{b.disabled=false}});
+}
+
+</script>
+</body>
+</html>
