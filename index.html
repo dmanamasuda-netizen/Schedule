@@ -127,7 +127,7 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
   <div class="legend" id="legend"></div>
   <p class="sync" id="sync"></p>
   <div class="gantt" id="gantt"></div>
-  <p class="note">バーは予定の在籍期間（転勤者2年・実習生3年など）で、帰国日が決まっている人は帰国日（黒い線）まで、特定技能の斜線は在留期限（最長）までです。ページで追加した人は、ダウンロードしたExcelでは各種別の「追加枠」（5名まで）に入ります。</p>
+  <p class="note">バーは予定の在籍期間（転勤者2年・実習生3年など）で、帰国日が決まっている人は帰国日（黒い線）まで、特定技能は在留期限（最長）までです。ページで追加した人は、ダウンロードしたExcelでは各種別の「追加枠」（5名まで）に入ります。</p>
 </section>
 </div>
 <dialog id="dlg"><div id="dbody"></div></dialog>
@@ -188,7 +188,7 @@ tools.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){fC
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('vw').addEventListener('change',e=>{const v=VIEWS[+e.target.value];VS=v[1];VN=v[2];render()});
 $('legend').innerHTML=CATS.map(k=>`<span><i style="background:var(${CAT[k][0]})"></i>${k}</span>`).join('')+
- `<span><i style="background:var(--c1l)"></i>薄い色＝入国前</span><span><i class="hatch"></i>特定技能の延長可能期間</span><span><i style="background:var(--now)"></i>今月</span><span><i style="background:var(--ink);width:4px"></i>帰国日</span>`+
+ `<span><i style="background:var(--c1l)"></i>薄い色＝入国前</span><span><i style="background:var(--now)"></i>今月</span><span><i style="background:var(--ink);width:4px"></i>帰国日</span>`+
  Object.entries(STG).map(([k,[b]])=>`<span><i style="background:${b}"></i>${k}</span>`).join('');
 
 /* gantt */
@@ -196,9 +196,9 @@ const g=$('gantt');
 function bar(p){const out=[];const col=CAT[p.c]||CAT['技能実習'];
  const pos=(s,e)=>{const a=Math.max(VS,mIdx(s)),b=Math.min(VS+VN-1,mIdx(e));if(b<a)return null;return[(a-VS)/VN*100,(b-a+1)/VN*100,mIdx(s)<VS,mIdx(e)>VS+VN-1]};
  const cut=r=>`${r[2]?'border-top-left-radius:0;border-bottom-left-radius:0;':''}${r[3]?'border-top-right-radius:0;border-bottom-right-radius:0;':''}`;
- if(p.A&&p.B){const r=pos(p.A,p.B);if(r)out.push(`<div class="bar" style="left:${r[0]}%;width:${r[1]}%;${cut(r)}background:var(${p.future?col[1]:col[0]})" title="${esc(ym(p.a)+'〜'+(p.R?ym(p.r)+'（帰国）':ym(p.b)))}"></div>`)}
+ const E=(p.c==='特定技能'&&p.V&&(!p.B||p.V>p.B))?p.V:p.B;
+ if(p.A&&E){const r=pos(p.A,E);if(r)out.push(`<div class="bar" style="left:${r[0]}%;width:${r[1]}%;${cut(r)}background:var(${p.future?col[1]:col[0]})" title="${esc(ym(p.a)+'〜'+(p.R?ym(p.r)+'（帰国）':E===p.V&&p.c==='特定技能'?fmt(p.v)+'（在留期限）':ym(p.b)))}"></div>`)}
  if(p.R){const ri=mIdx(p.R);if(ri>=VS&&ri<VS+VN)out.push(`<div class="ret" style="left:calc(${(ri-VS+1)/VN*100}% - 2px)" title="帰国日 ${esc(fmt(p.r))}"></div>`)}
- if(p.c==='特定技能'&&p.A&&p.V){const s=p.B?new Date(p.B.getFullYear(),p.B.getMonth()+1,1):p.A;const r=pos(s,p.V);if(r)out.push(`<div class="bar hatch" style="left:${r[0]}%;width:${r[1]}%;${cut(r)}" title="在留期限（最長）${esc(fmt(p.v))}"></div>`)}
  return out.join('')}
 function stage(p,i){const cur=STATE[p.id]??p.st;
  if(CANW&&(p.future||cur)){const[b,f]=STG[cur]||['',''];return`<select class="sel${cur?'':' none'}" data-s="${i}" aria-label="${esc(p.n)}の入国前の状況" style="${cur?`background-color:${b};color:${f};border-color:${b}`:''}"><option value="">${cur?'（入国済・空欄に戻す）':'状況 未選択'}</option>${Object.entries(STG).map(([k,[ob,of]])=>`<option value="${k}"${k===cur?' selected':''} style="background:${ob};color:${of}">${k}</option>`).join('')}</select>`}
