@@ -47,15 +47,15 @@ input[type=search]{font:inherit;font-size:16px;min-height:40px;padding:0 12px;bo
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin-bottom:10px}
 .legend i{display:inline-block;width:22px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
 .hatch{background:repeating-linear-gradient(135deg,var(--c2l) 0 4px,transparent 4px 7px)}
-.gantt{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:72vh;position:relative}
+.gantt{border:1px solid var(--line);border-radius:10px;overflow-x:hidden;overflow-y:auto;max-height:72vh;position:relative}
 table{border-collapse:separate;border-spacing:0;width:max-content}
-th,td{padding:0;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+th,td{padding:0;overflow:hidden;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
 thead th{position:sticky;top:0;background:var(--soft);z-index:3;font-weight:500;color:var(--mut)}
 thead tr:nth-child(2) th{top:26px}
-.lc{position:sticky;left:0;background:var(--bg);z-index:2;width:380px;min-width:380px;border-right:1px solid var(--line)}
+.lc{position:sticky;left:0;background:var(--bg);z-index:2;border-right:1px solid var(--line)}
 thead .lc{z-index:4;background:var(--soft)}
-.yr{height:26px;text-align:left;padding-left:6px;border-left:1px solid var(--line);font-weight:700;color:var(--ink)}
-.mo{height:24px;width:28px;min-width:28px;text-align:center;font-size:11px}
+.yr{height:26px;overflow:hidden;text-align:left;padding-left:6px;border-left:1px solid var(--line);font-weight:700;color:var(--ink)}
+.mo{height:24px;overflow:hidden;text-align:center;font-size:11px}
 .mo.cur{background:var(--now);color:#000;font-weight:700}
 .grp td{background:var(--soft);font-weight:700;font-size:12px;height:26px;padding-left:10px}
 .grp .lc{background:var(--soft)}
@@ -98,7 +98,7 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
 .newtag{font-size:10px;font-weight:700;color:#fff;background:#4c8dff;border-radius:3px;padding:1px 4px;margin-right:4px;vertical-align:1px}
 #add{background:#4c8dff;border-color:#4c8dff;color:#fff;font-weight:700}
 .note{font-size:12px;color:var(--mut);margin-top:10px}
-@media(max-width:720px){.kpis{grid-template-columns:minmax(0,1fr)}.lc{width:210px;min-width:210px}.pr{grid-template-columns:minmax(0,1fr) auto}#dlmsg{text-align:left}.job{display:none}}
+@media(max-width:720px){.kpis{grid-template-columns:minmax(0,1fr)}.lc{}.pr{grid-template-columns:minmax(0,1fr) auto}#dlmsg{text-align:left}.job{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:opacity .2s}}
 
 .gate{max-width:420px;width:calc(100% - 32px);margin:12vh auto 0;padding:28px 24px;border:1px solid var(--line);border-radius:14px}
@@ -174,15 +174,19 @@ function rebuild(){
  $('kpis').innerHTML=`<div class="k"><b class="num">${counts[ci].n}名</b><span>現在（${ml(ci)}）の在籍人数・うち女性 ${counts[ci].f}名</span></div>`}
 
 /* tools */
+let VS=0,VN=NM;
+const VIEWS=[['全期間（2025〜2032年）',0,NM],['2025〜2028年',0,48],['2027〜2030年',24,48],['2029〜2032年',48,48]];
+
 let fCat='全員',q='',onlyPre=false;
 const tools=$('tools');
 tools.innerHTML=['全員',...CATS].map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===fCat}">${c!=='全員'?`<span class="dot" style="background:var(${CAT[c][0]})"></span>`:''}${esc(c)}</button>`).join('')+
- `<button class="chip" type="button" id="pre" aria-pressed="false">入国前のみ</button><input type="search" id="q" placeholder="氏名・担当で検索" aria-label="氏名・担当で検索"><button class="chip" type="button" id="add" hidden>＋ 新規の方を追加</button><button class="chip" type="button" id="rl">↻ 最新にする</button>`;
+ `<button class="chip" type="button" id="pre" aria-pressed="false">入国前のみ</button><input type="search" id="q" placeholder="氏名・担当で検索" aria-label="氏名・担当で検索"><button class="chip" type="button" id="add" hidden>＋ 新規の方を追加</button><button class="chip" type="button" id="rl">↻ 最新にする</button><select class="chip" id="vw" aria-label="表示期間">${VIEWS.map((v,k)=>`<option value="${k}">${v[0]}</option>`).join('')}</select>`;
 tools.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){fCat=b.dataset.c;tools.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
  if(e.target.closest('#pre')){onlyPre=!onlyPre;e.target.closest('#pre').setAttribute('aria-pressed',onlyPre);render()}
  if(e.target.closest('#add'))openForm(null);
  if(e.target.closest('#rl'))refresh(true)});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('vw').addEventListener('change',e=>{const v=VIEWS[+e.target.value];VS=v[1];VN=v[2];render()});
 $('legend').innerHTML=CATS.map(k=>`<span><i style="background:var(${CAT[k][0]})"></i>${k}</span>`).join('')+
  `<span><i style="background:var(--c1l)"></i>薄い色＝入国前</span><span><i class="hatch"></i>特定技能の延長可能期間</span><span><i style="background:var(--now)"></i>今月</span><span><i style="background:var(--ink);width:4px"></i>帰国日</span>`+
  Object.entries(STG).map(([k,[b]])=>`<span><i style="background:${b}"></i>${k}</span>`).join('');
@@ -190,32 +194,40 @@ $('legend').innerHTML=CATS.map(k=>`<span><i style="background:var(${CAT[k][0]})"
 /* gantt */
 const g=$('gantt');
 function bar(p){const out=[];const col=CAT[p.c]||CAT['技能実習'];
- const pos=(s,e)=>{const a=Math.max(0,mIdx(s)),b=Math.min(NM-1,mIdx(e));if(b<a)return null;return[a/NM*100,(b-a+1)/NM*100]};
- if(p.A&&p.B){const r=pos(p.A,p.B);if(r)out.push(`<div class="bar" style="left:${r[0]}%;width:${r[1]}%;background:var(${p.future?col[1]:col[0]})" title="${esc(ym(p.a)+'〜'+(p.R?ym(p.r)+'（帰国）':ym(p.b)))}"></div>`)}
- if(p.R&&mIdx(p.R)>=0&&mIdx(p.R)<NM)out.push(`<div class="ret" style="left:calc(${(mIdx(p.R)+1)/NM*100}% - 2px)" title="帰国日 ${esc(fmt(p.r))}"></div>`);
- if(p.c==='特定技能'&&p.A&&p.V){const s=p.B?new Date(p.B.getFullYear(),p.B.getMonth()+1,1):p.A;const r=pos(s,p.V);if(r)out.push(`<div class="bar hatch" style="left:${r[0]}%;width:${r[1]}%" title="在留期限（最長）${esc(fmt(p.v))}"></div>`)}
+ const pos=(s,e)=>{const a=Math.max(VS,mIdx(s)),b=Math.min(VS+VN-1,mIdx(e));if(b<a)return null;return[(a-VS)/VN*100,(b-a+1)/VN*100,mIdx(s)<VS,mIdx(e)>VS+VN-1]};
+ const cut=r=>`${r[2]?'border-top-left-radius:0;border-bottom-left-radius:0;':''}${r[3]?'border-top-right-radius:0;border-bottom-right-radius:0;':''}`;
+ if(p.A&&p.B){const r=pos(p.A,p.B);if(r)out.push(`<div class="bar" style="left:${r[0]}%;width:${r[1]}%;${cut(r)}background:var(${p.future?col[1]:col[0]})" title="${esc(ym(p.a)+'〜'+(p.R?ym(p.r)+'（帰国）':ym(p.b)))}"></div>`)}
+ if(p.R){const ri=mIdx(p.R);if(ri>=VS&&ri<VS+VN)out.push(`<div class="ret" style="left:calc(${(ri-VS+1)/VN*100}% - 2px)" title="帰国日 ${esc(fmt(p.r))}"></div>`)}
+ if(p.c==='特定技能'&&p.A&&p.V){const s=p.B?new Date(p.B.getFullYear(),p.B.getMonth()+1,1):p.A;const r=pos(s,p.V);if(r)out.push(`<div class="bar hatch" style="left:${r[0]}%;width:${r[1]}%;${cut(r)}" title="在留期限（最長）${esc(fmt(p.v))}"></div>`)}
  return out.join('')}
 function stage(p,i){const cur=STATE[p.id]??p.st;
  if(CANW&&(p.future||cur)){const[b,f]=STG[cur]||['',''];return`<select class="sel${cur?'':' none'}" data-s="${i}" aria-label="${esc(p.n)}の入国前の状況" style="${cur?`background-color:${b};color:${f};border-color:${b}`:''}"><option value="">${cur?'（入国済・空欄に戻す）':'状況 未選択'}</option>${Object.entries(STG).map(([k,[ob,of]])=>`<option value="${k}"${k===cur?' selected':''} style="background:${ob};color:${of}">${k}</option>`).join('')}</select>`}
  if(cur){const[b,f]=STG[cur]||['#ccc','#000'];return`<span class="stg" style="background:${b};color:${f}">${esc(cur)}</span>`}
  return p.future?'<span class="stg none">状況 未選択</span>':''}
-const TW=NM*28;
 function render(){
  if(!BASE0.length){g.innerHTML='';return}
+ const narrow=window.matchMedia('(max-width:720px)').matches;
+ const LCW=narrow?210:360;
+ const cw=Math.max(3,(g.clientWidth-LCW-2)/VN);
+ const TW=cw*VN;
+ const lab=cw>=18?1:cw>=11?3:cw>=6?6:12;
  const rows=ALL.map((p,i)=>({p,i})).filter(({p})=>(fCat==='全員'||p.c===fCat)&&(!onlyPre||p.future)&&(!q||(p.n+' '+p.j).toLowerCase().includes(q)));
- let h='<table><thead><tr><th class="lc" rowspan="2" style="text-align:left;padding-left:10px">氏名</th>';
- for(let y=0;y<NM/12;y++)h+=`<th class="yr num" colspan="12">${Y0+y}年</th>`;
- h+='</tr><tr>'+months.map((m,i)=>`<th class="mo num${i===curIdx?' cur':''}">${m.getMonth()+1}</th>`).join('')+'</tr></thead><tbody>';
+ const W=Array.from({length:VN},(_,k)=>VS+k);
+ let h=`<table style="table-layout:fixed;width:${LCW+TW}px"><colgroup><col style="width:${LCW}px">${W.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th class="lc" rowspan="2" style="text-align:left;padding-left:10px">氏名</th>`;
+ for(let k=0;k<VN;){const i=VS+k,y=months[i].getFullYear(),n=Math.min(12-months[i].getMonth(),VN-k);h+=`<th class="yr num" colspan="${n}">${n*cw>=44?y+'年':n*cw>=24?String(y).slice(2):''}</th>`;k+=n}
+ h+='</tr><tr>'+W.map(i=>{const m=months[i].getMonth();return`<th class="mo num${i===curIdx?' cur':''}" style="width:auto;min-width:0;padding:0">${m%lab===0?m+1:''}</th>`}).join('')+'</tr></thead><tbody>';
  let lastG='';
- const lines=[...Array(NM/12)].map((_,y)=>`<span class="ystart" style="left:${y*12/NM*100}%"></span>`).join('');
- const nowc=curIdx>=0&&curIdx<NM?`<span class="nowcol" style="left:${curIdx/NM*100}%;width:${100/NM}%"></span>`:'';
+ const lines=W.filter(i=>months[i].getMonth()===0&&i>VS).map(i=>`<span class="ystart" style="left:${(i-VS)/VN*100}%"></span>`).join('');
+ const nowc=curIdx>=VS&&curIdx<VS+VN?`<span class="nowcol" style="left:${(curIdx-VS)/VN*100}%;width:${Math.max(100/VN,0.4)}%"></span>`:'';
  for(const{p,i}of rows){const key=p.c+' '+(p.g||'');
-  if(key!==lastG){lastG=key;h+=`<tr class="grp"><td class="lc"><span class="dot" style="background:var(${(CAT[p.c]||CAT['技能実習'])[0]});margin-right:6px"></span>${esc(p.c)}　${esc(p.g||'')}</td><td colspan="${NM}"></td></tr>`}
-  h+=`<tr><td class="lc"><div class="pr"><span class="job">${esc(p.j)}</span><button class="nm" type="button" data-i="${i}" title="${esc(p.n)}">${p.isNew?'<span class="newtag">追加</span>':''}${esc(p.n)}</button>${stage(p,i)}</div></td><td colspan="${NM}" style="width:${TW}px"><div class="tl">${lines}${nowc}${bar(p)}</div></td></tr>`}
- if(!rows.length)h+=`<tr><td class="lc" style="padding:14px 10px;color:var(--mut)">該当する人はいません</td><td colspan="${NM}"></td></tr>`;
- h+='<tr class="tot"><td class="lc">在籍人数</td>'+counts.map(c=>`<td class="num${c.n>45?' over':''}">${c.n||''}</td>`).join('')+'</tr>';
- h+='<tr class="tot"><td class="lc">うち女性</td>'+counts.map(c=>`<td class="num${c.f>23?' over':''}">${c.f||''}</td>`).join('')+'</tr>';
- const sl=g.scrollLeft,st=g.scrollTop;g.innerHTML=h+'</tbody></table>';g.scrollLeft=sl;g.scrollTop=st}
+  if(key!==lastG){lastG=key;h+=`<tr class="grp"><td class="lc"><span class="dot" style="background:var(${(CAT[p.c]||CAT['技能実習'])[0]});margin-right:6px"></span>${esc(p.c)}　${esc(p.g||'')}</td><td colspan="${VN}"></td></tr>`}
+  h+=`<tr><td class="lc"><div class="pr"><span class="job">${esc(p.j)}</span><button class="nm" type="button" data-i="${i}" title="${esc(p.n)}">${p.isNew?'<span class="newtag">追加</span>':''}${esc(p.n)}</button>${stage(p,i)}</div></td><td colspan="${VN}"><div class="tl">${lines}${nowc}${bar(p)}</div></td></tr>`}
+ if(!rows.length)h+=`<tr><td class="lc" style="padding:14px 10px;color:var(--mut)">該当する人はいません</td><td colspan="${VN}"></td></tr>`;
+ const tot=(lbl,key,lim)=>{if(cw>=17)return`<tr class="tot"><td class="lc">${lbl}</td>`+W.map(i=>{const v=counts[i][key];return`<td class="num${v>lim?' over':''}" title="${ml(i)} ${v}名">${v||''}</td>`}).join('')+'</tr>';
+  const mx=55;return`<tr class="tot"><td class="lc">${lbl}<span style="font-weight:400;color:var(--mut);font-size:11px">（棒の高さ・マウスで人数）</span></td>`+W.map(i=>{const v=counts[i][key];return`<td title="${ml(i)} ${v}名" style="vertical-align:bottom;padding:0 1px;height:34px"><div style="height:${Math.min(100,v/mx*100)}%;background:${v>lim?'#C00000':'var(--mut)'};opacity:${v>lim?1:.45};border-radius:1px"></div></td>`}).join('')+'</tr>'};
+ h+=tot('在籍人数','n',45)+tot('うち女性','f',23);
+ const st=g.scrollTop;g.innerHTML=h+'</tbody></table>';g.scrollTop=st}
+let rq=0;const gro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(render)});gro.observe(g);
 
 /* detail */
 const dlg=$('dlg'),db=$('dbody');
@@ -286,7 +298,6 @@ async function refresh(manual){try{const r=await api({action:'state'});apply(r.s
  for(let k=0;k<3;k++){try{const r=await api({action:'load'});BASE0=r.base.filter(p=>!p.spare);SPARE={};for(const p of r.base)if(p.spare)(SPARE[p.c]=SPARE[p.c]||[]).push(p.row);XLSX=r.xlsx;CANW=true;
   m.remove();$('app').hidden=false;$('add').hidden=false;apply(r.state);
   sync.textContent='状況は名前の右のリストで選べます。氏名を押すと内容を編集でき、「＋ 新規の方を追加」で人を追加できます。';
-  requestAnimationFrame(()=>{g.scrollLeft=Math.max(0,380+curIdx*28-g.clientWidth/2)});
   $('dl').disabled=false;setInterval(()=>{if(!dlg.open&&!document.hidden)refresh(false)},60000);return}
  catch(err){await new Promise(r=>setTimeout(r,1500))}}
  m.textContent='読み込めませんでした。通信状態を確認して、ページを開き直してください。'})();
