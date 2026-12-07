@@ -138,7 +138,7 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
 {
 const CAT={'転勤者':['--c1','--c1l'],'特定技能':['--c2','--c2l'],'技能実習':['--c3','--c3l'],'育成就労':['--c4','--c4l']};
 const CATS=Object.keys(CAT);
-const STG={'IMO人選中':['#BFBFBF','#000'],'機構審査中':['#F4B183','#000'],'入管審査中':['#FFD966','#000'],'出国手続中':['#70AD47','#fff']};
+const STG={'人選前':['#F2F2F2','#000'],'IMO人選中':['#BFBFBF','#000'],'機構審査中':['#F4B183','#000'],'入管審査中':['#FFD966','#000'],'出国手続中':['#70AD47','#fff']};
 const DUR={'転勤者':24,'技能実習':35,'育成就労':35,'特定技能':0};
 const Y0=2025,NM=96;
 const today=new Date();const T=new Date(today.getFullYear(),today.getMonth(),today.getDate());
@@ -148,7 +148,7 @@ const pd=s=>{if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return null;const[a,b,c]=s.spli
 const fmt=s=>{const d=pd(s);return d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:(s||'')};
 const ym=s=>{const d=pd(s);return d?`${d.getFullYear()}/${d.getMonth()+1}`:''};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const prep=p=>{p.A=pd(p.a);p.R=pd(p.r);p.B=p.R||pd(p.b);p.V=p.R?null:pd(p.v);p.future=!!(p.A&&p.A>T);return p};
+const prep=p=>{p.A=pd(p.a);p.R=pd(p.r);p.B=p.R||pd(p.b);p.V=p.R?null:pd(p.v);p.future=!p.A||p.A>T;return p};
 function splitKana(name,kana,ov){kana=String(kana||'').trim();name=String(name||'').trim();if(!kana)return['','',''];
  if(ov&&ov.trim()){const i=kana.indexOf(ov.trim());if(i>=0)return[kana.slice(0,i),kana.slice(i,i+ov.trim().length),kana.slice(i+ov.trim().length)]}
  const t=kana.split(/\s+/);if(t.length<2)return['',kana,''];
@@ -212,7 +212,7 @@ function bar(p){const out=[];const col=CAT[p.c]||CAT['技能実習'];
  return out.join('')}
 const ymk=s=>{const d=pd(s);if(d)return`${d.getFullYear()}年${d.getMonth()+1}月頃`;const m=String(s||'').match(/(\d{4})\s*[年\/\-.]\s*(\d{1,2})/);return m?`${m[1]}年${+m[2]}月頃`:(s||'')};
 function stage(p,i){const s=stage0(p,i);if(!p.future)return s;
- const ent=CANW?`<input class="ent" data-e="${i}" value="${esc(ymk(p.e))}" placeholder="入国予定（例：2027年8月頃）" maxlength="40" aria-label="${esc(p.n)}の入国予定" title="入国予定（例：2027年8月頃）">`:`<span class="entv" title="入国予定：${esc(ymk(p.e))||'未定'}">入国予定 ${esc(ymk(p.e))||'未定'}</span>`;
+ const ent=CANW?`<input class="ent" data-e="${i}" value="${esc(ymk(p.e))}" placeholder="例：2027年8月頃" maxlength="40" aria-label="${esc(p.n)}の入国予定" title="入国予定（例：2027年8月頃）">`:`<span class="entv" title="入国予定：${esc(ymk(p.e))||'未定'}">入国予定 ${esc(ymk(p.e))||'未定'}</span>`;
  return`<div class="stw">${s}${ent}</div>`}
 function stage0(p,i){const cur=STATE[p.id]??p.st;
  if(CANW&&(p.future||cur)){const[b,f]=STG[cur]||['',''];return`<select class="sel${cur?'':' none'}" data-s="${i}" aria-label="${esc(p.n)}の入国前の状況" style="${cur?`background-color:${b};color:${f};border-color:${b}`:''}"><option value="">${cur?'（入国済・空欄に戻す）':'状況 未選択'}</option>${Object.entries(STG).map(([k,[ob,of]])=>`<option value="${k}"${k===cur?' selected':''} style="background:${ob};color:${of}">${k}</option>`).join('')}</select>`}
