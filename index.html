@@ -126,7 +126,6 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
 </header>
 <section class="band kpis" id="kpis"></section>
 <section class="band sched">
-  <h2>在籍スケジュール</h2>
   <div class="tools" id="tools"></div>
   <div class="legend" id="legend"></div>
   <p class="sync" id="sync"></p>
@@ -232,7 +231,7 @@ function render(){
  const lab=cw>=18?1:cw>=11?3:cw>=6?6:12;
  const rows=ALL.map((p,i)=>({p,i})).filter(({p})=>(fCat==='全員'||p.c===fCat)&&(!onlyPre||p.future)&&(!q||[p.n,p.j,p.kn,p.nk].join(' ').toLowerCase().includes(q)));
  const W=Array.from({length:VN},(_,k)=>VS+k);
- let h=`<table style="table-layout:fixed;width:${LCW+TW}px"><colgroup><col style="width:${LCW}px">${W.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th class="lc" rowspan="2" style="text-align:left;padding-left:10px">氏名</th>`;
+ let h=`<table style="table-layout:fixed;width:${LCW+TW}px"><colgroup><col style="width:${LCW}px">${W.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th class="lc" rowspan="2"></th>`;
  for(let k=0;k<VN;){const i=VS+k,y=months[i].getFullYear(),n=Math.min(12-months[i].getMonth(),VN-k);h+=`<th class="yr num" colspan="${n}">${n*cw>=44?y+'年':n*cw>=24?String(y).slice(2):''}</th>`;k+=n}
  h+='</tr><tr>'+W.map(i=>{const m=months[i].getMonth();return`<th class="mo num${i===curIdx?' cur':''}" style="width:auto;min-width:0;padding:0">${m%lab===0?m+1:''}</th>`}).join('')+'</tr></thead><tbody>';
  let lastG='';
