@@ -98,7 +98,7 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
 .btn.danger{background:var(--bg);color:var(--warn);border-color:var(--warn)}
 .newtag{font-size:10px;font-weight:700;color:#fff;background:#4c8dff;border-radius:3px;padding:1px 4px;margin-right:4px;vertical-align:1px}
 #add{background:#4c8dff;border-color:#4c8dff;color:#fff;font-weight:700}
-.stw{display:flex;flex-direction:column;gap:2px;width:128px}.stw .sel{min-height:21px;height:21px;font-size:11px}.stw .stg{font-size:10px;padding:1px 6px}.ent{font:inherit;font-size:11px;height:19px;width:128px;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}.ent:focus-visible{outline:2px solid #4c8dff;outline-offset:1px}.entv{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:128px}.stw .sel,.stw .stg{width:128px;max-width:128px}
+.stw{display:flex;flex-direction:column;gap:2px;width:128px}@media(min-width:1150px){.stw,.stw .ent,.stw .entv{width:170px!important}.stw .sel,.stw .stg{width:170px!important;max-width:170px!important}}.stw .sel{min-height:21px;height:21px;font-size:11px}.stw .stg{font-size:10px;padding:1px 6px}.ent{font:inherit;font-size:11px;height:19px;width:128px;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}.ent:focus-visible{outline:2px solid #4c8dff;outline-offset:1px}.entv{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:128px}.stw .sel,.stw .stg{width:128px;max-width:128px}
 .note{font-size:12px;color:var(--mut);margin-top:10px}
 @media(max-width:720px){.kpis{grid-template-columns:minmax(0,1fr)}.lc{}.pr{grid-template-columns:minmax(0,1fr) auto}#dlmsg{text-align:left}.job{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:opacity .2s}}
@@ -210,9 +210,9 @@ function bar(p){const out=[];const col=CAT[p.c]||CAT['技能実習'];
  if(p.A&&E){const r=pos(p.A,E);if(r)out.push(`<div class="bar" style="left:${r[0]}%;width:${r[1]}%;${cut(r)}background:var(${p.future?col[1]:col[0]})" title="${esc(ym(p.a)+'〜'+(p.R?ym(p.r)+'（帰国）':E===p.V&&p.c==='特定技能'?fmt(p.v)+'（在留期限）':ym(p.b)))}"></div>`)}
  if(p.R){const ri=mIdx(p.R);if(ri>=VS&&ri<VS+VN)out.push(`<div class="ret" style="left:calc(${(ri-VS+1)/VN*100}% - 2px)" title="帰国日 ${esc(fmt(p.r))}"></div>`)}
  return out.join('')}
-const ymk=s=>{const d=pd(s);if(d)return`${d.getFullYear()}年${d.getMonth()+1}月頃`;const m=String(s||'').match(/(\d{4})\s*[年\/\-.]\s*(\d{1,2})/);return m?`${m[1]}年${+m[2]}月頃`:(s||'')};
+const ymk=s=>fmt(s);
 function stage(p,i){const s=stage0(p,i);if(!p.future)return s;
- const ent=CANW?`<input class="ent" data-e="${i}" value="${esc(ymk(p.e))}" placeholder="例：2027年8月頃" maxlength="40" aria-label="${esc(p.n)}の入国予定" title="入国予定（例：2027年8月頃）">`:`<span class="entv" title="入国予定：${esc(ymk(p.e))||'未定'}">入国予定 ${esc(ymk(p.e))||'未定'}</span>`;
+ const ent=CANW?`<input class="ent" data-e="${i}" value="${esc(ymk(p.e))}" placeholder="例：2027年8月頃、8月中旬予定 など" maxlength="40" aria-label="${esc(p.n)}の入国予定" title="${esc(fmt(p.e))||'入国予定を自由に入力（例：2027年8月頃）'}">`:`<span class="entv" title="入国予定：${esc(ymk(p.e))||'未定'}">入国予定 ${esc(ymk(p.e))||'未定'}</span>`;
  return`<div class="stw">${s}${ent}</div>`}
 function stage0(p,i){const cur=STATE[p.id]??p.st;
  if(CANW&&(p.future||cur)){const[b,f]=STG[cur]||['',''];return`<select class="sel${cur?'':' none'}" data-s="${i}" aria-label="${esc(p.n)}の入国前の状況" style="${cur?`background-color:${b};color:${f};border-color:${b}`:''}"><option value="">${cur?'（入国済・空欄に戻す）':'状況 未選択'}</option>${Object.entries(STG).map(([k,[ob,of]])=>`<option value="${k}"${k===cur?' selected':''} style="background:${ob};color:${of}">${k}</option>`).join('')}</select>`}
@@ -221,7 +221,7 @@ function stage0(p,i){const cur=STATE[p.id]??p.st;
 function render(){
  if(!BASE0.length){g.innerHTML='';return}
  const narrow=window.matchMedia('(max-width:720px)').matches;
- const LCW=narrow?210:360;
+ const LCW=narrow?210:(g.clientWidth>=1100?420:360);
  const cw=Math.max(3,(g.clientWidth-LCW-2)/VN);
  const TW=cw*VN;
  const lab=cw>=18?1:cw>=11?3:cw>=6?6:12;
