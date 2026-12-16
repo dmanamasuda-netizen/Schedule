@@ -150,11 +150,12 @@ const pd=s=>{if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return null;const[a,b,c]=s.spli
 const fmt=s=>{const d=pd(s);return d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:(s||'')};
 const ym=s=>{const d=pd(s);return d?`${d.getFullYear()}/${d.getMonth()+1}`:''};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const prep=p=>{p.A=pd(p.a);p.R=pd(p.r);p.B=p.R||pd(p.b);p.V=p.R?null:pd(p.v);p.future=!p.A||p.A>T;return p};
+const zk=s=>String(s||'').normalize('NFKC').replace(/\s+/g,' ').trim();
+const prep=p=>{if(p.kn)p.kn=zk(p.kn);if(p.nk)p.nk=zk(p.nk);p.A=pd(p.a);p.R=pd(p.r);p.B=p.R||pd(p.b);p.V=p.R?null:pd(p.v);p.future=!p.A||p.A>T;return p};
 function splitKana(name,kana,ov){kana=String(kana||'').trim();name=String(name||'').trim();if(!kana)return['','',''];
  if(ov&&ov.trim()){const i=kana.indexOf(ov.trim());if(i>=0)return[kana.slice(0,i),kana.slice(i,i+ov.trim().length),kana.slice(i+ov.trim().length)]}
  const t=kana.split(/\s+/);if(t.length<2)return['',kana,''];
- const gi=name===name.toUpperCase()?(t.length>=3?[1,t.length-2]:[1,1]):[0,0];
+ const gi=t.length>=3?[1,t.length-2]:[1,1];
  const pre=t.slice(0,gi[0]).join(' '),fn=t.slice(gi[0],gi[1]+1).join(' '),post=t.slice(gi[1]+1).join(' ');
  return[pre?pre+' ':'',fn,post?' '+post:'']}
 const kanaHtml=p=>{const[a,b,c]=splitKana(p.n,p.kn,p.nk);return b?`${esc(a)}<b class="fn">${esc(b)}</b>${esc(c)}`:''};
@@ -264,7 +265,7 @@ let rq=0;const gro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAn
 const dlg=$('dlg'),db=$('dbody');
 function openDetail(p){const col=CAT[p.c]||CAT['技能実習'];
  const f=[['担当業務',p.j],['性別',p.s],['入国前の状況',(STATE[p.id]??p.st)||(p.future?'未選択':'入国済')],['入国日',fmt(p.e)],['入社日',fmt(p.jn)],['予定の在籍期間',p.A?`${ym(p.a)} 〜 ${ym(p.b)||'—'}`:''],['在留期限（最長）',fmt(p.v)],['帰国日',fmt(p.r)],['備考/経歴',p.nt]];
- const acts=!CANW?'':`<button class="btn ghost" type="button" id="cpd">📋 コピー</button>`+(p.isNew?`<button class="btn danger" type="button" id="del">削除</button><button class="btn ghost" type="button" id="ed">編集</button>`:`${p.edited?'<button class="btn ghost" type="button" id="rv">元に戻す</button>':''}<button class="btn ghost" type="button" id="ed">編集</button>`);
+ const acts=!CANW?'':`<button class="btn ghost" type="button" id="cpd">📋 コピー</button>${CLIP&&CLIP.src!==p.n?'<button class="btn" type="button" id="psd">📥 貼り付け</button>':''}`+(p.isNew?`<button class="btn danger" type="button" id="del">削除</button><button class="btn ghost" type="button" id="ed">編集</button>`:`${p.edited?'<button class="btn ghost" type="button" id="rv">元に戻す</button>':''}<button class="btn ghost" type="button" id="ed">編集</button>`);
  db.innerHTML=`<div class="dh" style="background:var(${col[0]})"><h3>${esc(p.n)}</h3>${p.kn?`<div class="dn">${kanaHtml(p)}</div>`:''}<div>${esc(p.c)}　${esc(p.gShow||p.g||'')}${p.isNew?'　（ページで追加）':p.edited?'　（ページで変更）':''}</div></div><dl>${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)||'<span style="color:var(--mut)">—</span>'}</dd>`).join('')}</dl><div class="ferr" id="ferr"></div><div class="dfoot"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${acts}<button class="btn" type="button" id="cl">閉じる</button></span></div>`;
  db.dataset.id=p.id;if(!dlg.open)dlg.showModal();$('cl').focus()}
 g.addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)openDetail(ALL[+b.dataset.i])});
@@ -272,8 +273,9 @@ db.addEventListener('click',async e=>{const id=e.target.id;
  if(id==='cl'||id==='fc'){dlg.close();return}
  const p=ALL.find(x=>x.id===db.dataset.id);if(!p)return;
  if(id==='ed')openForm(p);
+ if(id==='psd'){openForm(p);setTimeout(()=>{const b=$('ps');if(b)b.click()},0);return}
  if(id==='cpd'){CLIP=clipFromP(p);$('ferr').textContent='コピーしました。ほかの人の「編集」か「＋ 新規の方を追加」で「貼り付け」を押してください。';return}
- if(id==='del'||id==='rv'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=id==='del'?'本当に削除':'本当に元に戻す';return}
+ if(id==='del'||id==='rv'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=id==='del'?'本当に削除':'初期化する';return}
   e.target.disabled=true;
   try{const r=id==='del'?await api({action:'deletePerson',docId:p.docId}):await api({action:'revert',id:p.id});apply(r.state);dlg.close()}
   catch(err){$('ferr').textContent=msgOf(err);e.target.disabled=false}}});
@@ -325,7 +327,7 @@ function openForm(p){const base=!!(p&&!p.isNew);const v=p||{c:'技能実習',g:'
   if(!n){er.textContent='氏名を入力してください';fm.n.focus();return}
   if(fm.a.value&&fm.b.value&&fm.b.value<fm.a.value){er.textContent='終了月が開始月より前になっています';return}
   const lastDay=s=>{if(!s)return'';const[y,m]=s.split('-').map(Number);return iso(new Date(y,m,0))};
-  const body={c:fm.c.value,g:fm.g.value.trim(),j:fm.j.value.trim(),n,kn:fm.kn.value.trim(),nk:fm.nk.value.trim(),s:fm.s.value,e:pe(fm.e.value),jn:fm.jn.value,a:fm.a.value?fm.a.value+'-01':'',b:lastDay(fm.b.value),v:fm.v.value,r:fm.r.value,nt:fm.nt.value.trim()};
+  const body={c:fm.c.value,g:fm.g.value.trim(),j:fm.j.value.trim(),n,kn:zk(fm.kn.value),nk:zk(fm.nk.value),s:fm.s.value,e:pe(fm.e.value),jn:fm.jn.value,a:fm.a.value?fm.a.value+'-01':'',b:lastDay(fm.b.value),v:fm.v.value,r:fm.r.value,nt:fm.nt.value.trim()};
   ev.target.disabled=true;er.textContent='保存しています…';
   try{let r;if(base){delete body.c;delete body.g;r=await api({action:'saveEdit',id:p.id,body})}else r=await api({action:'savePerson',docId:p?p.docId:'',body});apply(r.state);dlg.close()}
   catch(err){er.textContent=msgOf(err);ev.target.disabled=false}}}
@@ -362,9 +364,10 @@ const EDITMSG='編集モードです。状況は名前の右のリストで選�
 function setMode(on){CANW=on;$('add').hidden=!on;const b=$('em');b.textContent=on?'🔒 編集を終える':'✎ 編集モード';b.setAttribute('aria-pressed',on);sync.textContent=on?EDITMSG:VIEWMSG;render()}
 function lockEdit(){EPW='';setMode(false)}
 function openAuth(){db.innerHTML=`<div class="dh" style="background:#4c8dff"><h3>編集モードにする</h3><div>編集用パスワードを入力してください（この端末には保存されません）</div></div>
- <form id="af" class="fm" autocomplete="off"><label class="w">編集用パスワード<input id="apw" type="password" maxlength="64"></label></form><div class="ferr" id="ferr"></div>
+ <form id="af" class="fm" autocomplete="off"><label class="w">編集用パスワード<input id="apw" type="password" maxlength="64"></label><label class="w" style="flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);cursor:pointer"><input type="checkbox" id="apws" style="width:18px;height:18px;min-height:0;margin:0;padding:0">パスワードを表示する</label></form><div class="ferr" id="ferr"></div>
  <div class="dfoot"><span></span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="fc">やめる</button><button class="btn" type="submit" form="af" id="ago">編集モードにする</button></span></div>`;
  if(!dlg.open)dlg.showModal();$('apw').focus();
+ $('apws').onchange=e=>{$('apw').type=e.target.checked?'text':'password';$('apw').focus()};
  $('af').onsubmit=async ev=>{ev.preventDefault();const v=$('apw').value;const er=$('ferr');if(!v){er.textContent='パスワードを入力してください';return}
   $('ago').disabled=true;er.textContent='確認しています…';EPW=v;
   try{await api({action:'auth'});dlg.close();setMode(true)}catch(err){EPW='';er.textContent=err&&err.code==='auth'?'パスワードが違います':msgOf(err);$('ago').disabled=false}}}
