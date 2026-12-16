@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>実習生・研修生　在籍中・予定スケジュール</title>
+<title>在籍者管理・出入国スケジュール</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <script>
@@ -31,7 +31,7 @@ h1{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0;text-wrap:balance}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible,.nm:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
 .btn[disabled]{opacity:.5;cursor:default}
 #dlmsg{font-size:13px;color:var(--mut);margin-top:6px;min-height:1.2em;text-align:right}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-top:0;max-width:1100px}.k .kl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}.k .kl i{width:10px;height:10px;border-radius:3px;display:inline-block}.k b small{font-size:14px;margin-left:2px;font-weight:500}.k.tot{background:var(--ink);color:var(--bg)}.k.tot .kl,.k.tot span{color:var(--bg)}.k.tot span{opacity:.8}
+.kpiwrap{padding-top:0}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:1100px;}.k .kl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}.k .kl i{width:10px;height:10px;border-radius:3px;display:inline-block}.k b small{font-size:14px;margin-left:2px;font-weight:500}.k{border:2px solid transparent}.k.tot{background:var(--bg);color:var(--ink);border:2px solid var(--ink)}.k.tot span{color:var(--mut)}.k.tot .kl{color:var(--ink)}
 .k{background:var(--soft);border-radius:10px;padding:14px 16px}
 .k b{display:block;font-size:clamp(26px,3.2vw,38px);line-height:1.1}
 .k span{font-size:13px;color:var(--mut);display:block}
@@ -99,6 +99,7 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
 .newtag{font-size:10px;font-weight:700;color:#fff;background:#4c8dff;border-radius:3px;padding:1px 4px;margin-right:4px;vertical-align:1px}
 #add{background:#4c8dff;border-color:#4c8dff;color:#fff;font-weight:700}
 .stw{display:flex;flex-direction:column;gap:2px;width:128px}@media(min-width:1150px){.stw,.stw .ent,.stw .entv{width:170px!important}.stw .sel,.stw .stg{width:170px!important;max-width:170px!important}}.stw .sel{min-height:21px;height:21px;font-size:11px}.stw .stg{font-size:10px;padding:1px 6px}.ent{font:inherit;font-size:11px;height:19px;width:128px;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}.ent:focus-visible{outline:2px solid #4c8dff;outline-offset:1px}.entv{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:128px}.stw .sel,.stw .stg{width:128px;max-width:128px}
+.clipbar{grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:10px;background:var(--soft)}.cbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.btn.sm{min-height:34px;padding:0 12px;font-size:13px}.csrc{font-size:12px;color:var(--mut)}.cfs{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.cf{flex-direction:row!important;align-items:center;gap:4px!important;font-size:12px;color:var(--ink)!important}.cf input{min-height:0!important;width:16px;height:16px}
 .note{font-size:12px;color:var(--mut);margin-top:10px}
 @media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.k.tot{grid-column:1/-1}.lc{}.pr{grid-template-columns:minmax(0,1fr) auto}#dlmsg{text-align:left}.job{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:opacity .2s}}
@@ -116,7 +117,7 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
 <header class="band">
   <div>
     <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMUAAAAWCAYAAABwklhxAAAV9ElEQVR4Xu1baXBb13X+7nsACID7AoLgoo2UKGqnVi9SnMVxHNuK47qpPW5jOYmdTOuxp01n0umPzqRNMk3bSdpJO3WTZurYSaRopSRLtmzZsWzHWi2LlkRS3EmA4gaSALFv793Oue+BAEiQApVpp9PRp4ENLrjv3rN+55xLxjnHHdzBHaQg3RHGHdxBJgzJLz+3/+G0lKFq32ba/2VVBgfD0tJ6PLf2aWyv2cIYY4uWpSfswS+v/ZIf7z8JTp/n6WvQewZGT+JAU3kTvr39RSwrXprzg3xRHw53tfBfdezLujaYggpTJf5u199gVXkDo6ctBpRVVa7CF/Wj19vHe3y9GPYPYzQ4hrHgOCbDk4gkouDQRGnPrwSFHUe+HUssdiwtq8fq0jWoL13BJDBI9N9ZcvzXSy/x13pPQmUJfZX0PUpYW74GP7n/n3La+KGOFv7ytVcQQUQ7Zpq8JS7huY1fw6OrdrOXL/6KHxlswWtfOcy+fuI5/lfbvoOfnv85/MYwdtRuxuHuo0InSSQfTt+iJVM/03VIPyD1Aigxl6C5ciN21t6Fu6q2M5PBJM59OyC5fug6y7977h8QYxwSVPHsdGFYZQseqX8QX1//NDPJptt5TMop5ocERfyaAf0eJw51tiDfZOFrbE1sMYcLxoJ4q+8dfqL3LUDKSaeLQlSJ4uzNC/xw57F5P6cwYCw+hp998hL+Ytu3eU1hTU6OoXBFOMLV8ev87f63cW2yDdOKX3fg2c6dAjkKl1SMBkdxVZWhDrwDWTGgXC7lG2vWYeeyndhqb2Z5hjwRDjS7VfUXfbEoEfyfhCfqxW9d7+GM631Um8v57oZH8PkVD7CivMJFO8fQ9BD/98svIc4Uzb+zyCecCOMD11nUFdTxB1fcz2RJXrRcZjLFvOAQitU2oOKy9yLy+yx42lTIlxXX5uQYMSWG8zcv8Ffb9iJuIO+mvJN0DC26/D5IqAlcG2vje9t+g4gSmnc5gyqBsziuTF1HS9dreHrdUyjOK17w0XE1jjZ3J9/bdhBXxq9AYRIk1QgjzFClSM52S5Ef3ABFisONmzjjuolzo2fx2brP8SfX/RHs1kohBIUx8ZpfIov3FMYp/2qg93NWz7akCMHJnLcAbrGdZBbhSGA4chOvXHsZ50cu8T0b9qCpfBUzSsacVO+JePGjSz/GVHQKVoUhLqtQ0zJOeiYbDY3jVP9pOAoq+Sb7xpxsNB1pTqFTpgx1aKphPA4IpcqQE8BF53mUGCvwxOov8yqrfUEqRVH2+kQb/2nrzxFCBEyVRYRNuXn6+yRydxKiMxRBDncdgSvi0pPQPOmZy5A4kGAqTvSdwsqSBv7ZZZ9mJjm7Ysgk+rxO/vOre9HtboMRMSiyARz0SkFiDBaDFXmyCQbZCFVVwbkqggFFLgUJSIhC5QwSZBhUhoTEEFDCODlwSkS+Z9fvEVRDZQaojPapZJEC6WgxTjFXtlwYurZGOnudMSrxhovfU/X3BkmGRTaLvadCWMrR9NWS1oJIPIo4j4On7Ve3JIQkCkrX4Gl9Cc+t28O32zffMpoHYkH819VXeNd0FxR6mER7zyYH7XsMCrqmruNE92soM5fxpcVLFkX305xCJ4LpQp+RWtLI6JhGKIqKtwffREGeBY817Ea5uWxebx/wOvl/tP4npuJTIB4NKMmYlfaZ9APm7hCkXG/Yi1M9b+Hi2GUwsnjxeS3KzUCcg2m0hGSqSkgggZdaf4qK/HK+2d7MyLBnQ1FVOIOjaJ3uQJ6cgCKirAJIIYiVmFb/1BRU4Z7qe1BbVIsSSxki8QgSiQjcoQn0TvajP+AUtQdlSNqbAqPYIm2XvjrvOotVxfV896qHMzehG2XGObIaQ3YIB6DXHPtJfmMeBxO7SDoUh91iw301O1FoKgTjZJGa6SVVlXIKzd0Gpl3o8vbAFXBCRQycS6ImBYjKaHRzwDOAAzeOwmGu5MtK568bKbCc6j/NP7h5FmGVg0lkRfQczSaTMp3NNxQoODf+Ecp6q/Bk0+OosJbPI6W5SDlFUgF06AzoRiZOTpuhKCcjHk/gZO8bKMnL519Y9gVWaCycs7o76OavXNmLXm+/ZqRZieCsSkloMDfHCMfDeNf5Hj/R8zoMkEUk1gwhmfUAi8ECReVCuCloUW5c8uMnH/8M373nr/mKkmyK4ZBVFWZFWy8VWTWDSe6yobQBzfZmOAqqUGQqZMJ4dCejTPbRSCs/0nkMTr8rzdiS0JwrkAggrsRhUBPilTUS5iaW9GPOCXUz685DjWayiHZioYtKqwNfatiNygKN4uWCy6Ot/EDHflxxfwxF6F6XmO6HZMwDU7143/U+6oqfQjbuT7L7ePQaP9ZzFMG4R9S1KUKnbYWCmVk2i4yc2jNExg2rCbw3/DvYCyr5g8vvZ4Wmgly2nkNNkdFr0B2DqBQYpmMeHO05iGJjEd9Z+ylmMZhnHkqF6d72w7gwchnMsBA31dsUiwTVEZdGPuJ7u/YhzigaGZEg2gHam2a0VC9stW/BeMiN9okbgsplguOmbxSvXP01/nz7n6HUXJLxY5nJqM63YV1JPW5M9SAhpaiHiEy6gkmxfR4nlpUswZKCWl5bUINCc5GIrMXmIjRVrGR/WfwivzT8UZZTaoZXW1QjjCBJM2YyXjoWKOrng6ggKNDptIlqCs3BU1kis4OTXutRVtCi+zw5ZV5sqdrEqqw2/v1z30O3t1+EkNQj6SuOQNwLZ2AQwVgARea5tV2Xp5fv62iB2+8DI+qW1qChtUg/TeWrsLx4Kd4ZfBehRFjvelGzgnZsgDsyjjcG34LNauN3V29jRHFvhVSmyGiPZmhizhpMGB4Zs4Rx3ziO3DiCfGMx31rVLNpgESWC470n+Wv9p6EaYno2XijILK7VQqY54Bnk+278RhReBmYQ0UjRdC9WM8l52FG1HU+s/gr6vQMIRIIY9A9qtEeP8iZFU/fZkbOo7azme9Y9ldHGo2hfX1bPntm4hx/veh1t3huYCk9BFc0HBSojJ9PWc/r7MOh3QuKkvgRKrZWosNpQVViJaquDO6wOVBbYRBq3WW0s32jNqhtBC4QR09q3FzBuB/MZPcmHyM/toKaohn117dP8B+d+iKhKNkMgDWhORsk0GosiEA3yInNxhoGMBEb54c6j6PF2I061iSiq0xyZRgSFtXh2/TOwF9gFZX136H0k1LhYVzgFV4U+Brz9eK33DVSYyzgV97fqSKXVFPMZbRaB6NFDO2IeeqZ7cbDzAIrzCvjK0pXsncEz/HBnCzgPJ4+/gEzT2WBuwveGpnHw6kF0eXsB4RC0fByy7niMyVhTvgYPr/iimHM48qswFfbyg12H4Q67Z4RrUKgbRfMAjpbuY6jOr+IPNzyYsVnqjmywr2e2Ajv/eLQVnRPd6J8egjPkhE/xzERcGaQAqhAkqJKC8cgYxsMTaJ9sF9HazMxwFDrgKHJgWWEdX1G0AkvLlqM238GMckoNlOkkloAi+MZspvw/g4XKFCZmAdo84Hawo3oH0UkeC3t00pFegUiIcaK2SYfREIgG8Gbv27gy+jGiil8vQzI3kJ9nxR82PoZ1lWsZZdjHVj3KJ6NTuDL2CTjVfirVHlqwpYbBVfdVvNldiTJTCXcUVy3Y37t1SzYrUnajMWsJbe52HOg4hC1VW/jh7hb4Y/5FdkoIt84Y0UQULddb+HnXOajmzPZiMskXmYqwqnSl4KldUz3CtGqLqrGkpA7emFdwdw30E61eoDnHgetHUGku49tqt2c4Bs1jagqqmKP+AdxTvQNO3xAfDLjgCg5hNDSK8eAEPAGPoIxkzlDzZtZNUo8wj6DP148+3wAusksos9pQV7ocm8vX8nurt1GRrjMnqn3opRelGfjfcJJ0+pTEbXqEjoSazHqUxrUziKdQs4FJkKVUHUu0+LzzIv9g8Cx8aTaklyUzbL6xfBVqCh3omeolHxDdrvW2dej29MAXD6TVpbpjqAouui7AYbHhoaaHUJKFriWxSKfIbrTEWVUGnB+9jA5fHzwhd1pBNFutTLT4DJJRFEeLaTHSRPlE/yl+fPAEQnlaZsimLpotXBm7gi5Pl5ic0/SW+majoTGxRnZwjEfG8ev2Q6gotPPlWSbppMByaym9WDPWC8efDE9x6qH7QgF4Y9MYi47DG5qEOzwBd3BCOE2cZ0bChEoDPTdGgm70jXVg1OvEI42P8PrSeqZChkIDp3nopjJrrYVAZ6Z/GsFLx62aGUnny7munhcd4ze4Px7UgqdYLm1NRjTXBIvRMvPN1tHr/GTvaQwHR6GKQaa29GytTYYn8Erbqxq5kxRBOcPU9UuvG3UqLeyEcUyq0zjhehNlJTZ+X93OjBo4HTk5BR2oxFwKq5SH8dAoFOrupClN631DGCMVtRK1ztKeQu8ViQu6UpxXgrW2JrgCN9Hvc0Hiuffer4y28kOdh+CDH5BoiJY+lEo9MBQLoTvWq3eitIFVEgvRgBiL4cZ0N/Z27MeLm/9UFMruwAQ/57qIoOKHUTbCbDCLWkO4GQPqSxqwtqJJ1CKUxgPxIBWOPBALwB8NwhPzoGPyBo52H0/rjhAdoTWA6agXZ4Y+QF3pEtSX1ouBFClanGz2ZjkwHBjGWGiC260VC1rswPQgvzHRAYgZE9FE7ddlTtNgmqPIWgG+YK+PjGle/7wlKKuTLMmR+ayagEC0scJaBppuE3o8vfxE30l0+rsQZ9EZ/aUjKZJ+rxMD3KlTK7JHOotWzM8WjJaVqOZUMBIdpatAcFgr+VrbWkYBejZycgqC3VqJu6q2oXX8Mq5OXtPTe9KL9cwv7knNjcSia8M4LEYTdtXdjbur78Kr7fuEUVEUF7OL5EnEx+fqe8g3xH959ReYCLq1DCwGTLdQKXHLRWV+jrgawYXhi9hnLuff2PAMGwmMY1/nUfglD8zcAAMz6nGUif2Xmytwr+MuvqNmG5YU17IiU6FoyyYFTc7RN92fkZ+0fWsRnOohnxKCPxESHzHDBBNkxEUzQzvnDBgwHffj7y/+C+61b+Ury5aj1FJCdJFRZy0QC/BQPIzuqX5cGL6E9qnrUEQW14xbUDkhE1nQGOrELDQ716BnjQVdcC4mQ5P4RduveevEJ1qmmj1zAUd1oQNbqppB96Hc4Ql+euBttI5fQUwNzTjjfDltJtCJ2CHP3ydKk6AYY3GGQW8/ftO+Hy9sfZ47Ch1z6oucnIKilkmWsb5yLRpKliLaEUOnpyeLKLLDqAKybMC6yg14oukrCMbCIkrRZJeyhyJT5Eoqf670ybBebn0ZnV6iQ+liyi6y9BVy84lMWhiKh/Bb57tw5FfwTZVbUF9aiw/HBxBWtWiUBEV0d2gKN8PDOD3yHspkK7cZSiEhHyqLwRfxwi8HcTM4tqCs8k2FIisRPrPkPnR6buD6ZHuWvXNRzF8f7sDw1AgKLDKMBqKjeUJ6CSWBOI/BHwshEA4hwRPCcUW0T7qYfmXHYshHQ2k9DNItTICDKKJoOxeZi1PinEPvKEhJSKgxjPid+MTbiU5PHxI8llZgp2RH593h2I6NlRtYJBHB74Z+h/dc7yMYD874Ym66WxipWJt6tgoFV92fYH/7ATzX/CwKZs0vcnIKamsZFC2yrHVsZeFElO/rOIAB/+AtHYMikcyNWF5Si29tfBb2fDvrjSUjJ6U0rUWXMjS9NNVDPEXAfW37+GX3ZagqF7xeFZ9JgsFqsKCppBFmAxW4qfiWHiWywekfwnBwGKrIVkTj9CEdOKaikzjV9yYc1mrsXvlFuKPj6PH0pZZhMS1jqXkIhabgi07Aqcqw8DxwRmJNIMpiSDC6VgKYRFZMM05BscmtJOyquRufrtslhNBQ1sAeb/wD7rsWhNM/qJ9Ti9aaSDhUOYLp6Aj8UTJ6FXFZ9L6ErOl6iEGlasIASAkw0V2jjKDRBJqE5MlWfH3dM1hRsuyW94JozZHAGPZ3HtEv8OmZIys4oCYQU8OY5kGRBcVN4JmBsKZnGvQ+sPRzeHzlo8xqsOL8zfP8VPcb4hZ1BmZiFccW+2ZU5dv1WxFzkS080o2CzskuTIuCXbcLKu4hI8bjOOM6g5qiWv5Y46MZd7BycgpSoMlkQYEpH3Sjc1fdvcwfC/KDXYcwFRgXh6eIlA0kVJvVjheaX8CSwjqRqjRHoQhG/JYUmc6eJKhyXNQtdNB3+89wumEZSkS027UiXWoXRsgQLIYyPLzss3hizZfFdezFwBcP8B+c/yG6p0bARMcnNQmnIXavz4WjvSfxzU3fwItbn8fJ3rdwbugSfDGfdqmRx0W7kiiggWgtlxBhdOcnrl1FEN0VDiPnkMkwKNNIXMgrIamoMBXji8s+j0cbdqPMXCq2TpF7h2MHW1K4jJ/oPorTrjPwRTWaKe5PSXFh7HHhZORZmrGLWYJODwRdEjSanN2ouYNegDaWNeLJpiex2b6JWYyWnMRFvX9P1JPmoPMhFd4Yk2AQVM2gUyEOmZmwung5Hmt8FNscWxjZ043JTt7S0wKXv18LS8mbAFozWNRdn677FJ5Z91WU5JUs6g8WIokof6PvHbR0v47p2JRYUQsMZHsMQTWMfZ37UV+6nG+u2jxDo3JzClqJjFe/lUiO8VDDA8wX9/PjPccwHZ2et1yzGM14fsuzWF3WmOVSFm0vk5KIu0Vcu6rRPnkDxzqPwR2eTIk7ze7Nsgn3L9mFr214iqVniVxRbC5m37/3b/l33v8eRrxXodBlPD2iEuJqApfHr+Bg5xE83/wt9kLzN/H4yi/xi8PnccF1GX2+PlFMkpFr937JGJPZJgnNUKhvLjMGm9GONfbV2FC9Ac22TSizlM65909FO9Un39j0HB5Z9WV+buQyLg+0ot3TigTd9BWNCxpopZ1UOKkWxVOuLcMMo2hDrratxr1196CxvJEVm4qzXqtI2/IC+WBhUjPzUwpcVMwDqDSVY1PVRtxddzc22tYxq9EinH8kMMZf730Ln4x3QBV1QapPJotGALCtahP2rP0T1BXULupSH6HQVMgeb9wtwkNL93H4YtMp1qdTSgpwP770b/jnz/wjryywaZVXksu/fO3VBU9bU1iDHY5trDivaEZ21Nv/cOhD7vQNzSuq+pJ67Kq9J+NAU2GPuEo+Fh7T015q3iAyBOOwmcsRUyKi/qA9ZisIKbo+3PAQo3H/74PpqB8t3Qc4DSWTF83SYTVascG2Hk3ljdplCf2PjaYjXgxMO3mPtx83/TfF/aqJyISgfBTjbNYK5BnMqLCUo6FkBVaULKf3WrZMCzK3AnW1VAoUUGk6z13+IZE5J9IGkQIUmZkEmpbbLBWozLfTHziJiEwBjf5l++Owj5wf8zZvG/543VPsSNdR/qmanbjk+ghROYElhTVon2hfsJCdDTovzYgqrZWoKagmOQj9z37+eMjNr7qv6/fSUg6ht5TE/GJLVTMrt5Tn0BCYHxS42iY6OLXkdUGlld8a8VpRuJwCR6ZT3MEd3IGG2/u7wDu4g//H+G/ihz+SPGedsgAAAABJRU5ErkJggg==" alt="MASUDA" width="197" height="22">
-    <h1>実習生・研修生　在籍中・予定スケジュール</h1>
+    <h1>在籍者管理・出入国スケジュール</h1>
     <div class="sub">編集は「✎ 編集モード」から（パスワードが必要）</div>
   </div>
   <div>
@@ -124,13 +125,13 @@ dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;overflow-wra
     <div id="dlmsg">最新の内容でExcel（.xlsx）を作ります</div>
   </div>
 </header>
-<section class="band kpis" id="kpis"></section>
+<section class="band kpiwrap"><div class="kpis" id="kpis"></div></section>
 <section class="band sched">
   <div class="tools" id="tools"></div>
   <div class="legend" id="legend"></div>
   <p class="sync" id="sync"></p>
   <div class="gantt" id="gantt"></div>
-  <p class="note">バーは予定の在籍期間（転勤者2年・実習生3年など）で、帰国日が決まっている人は帰国日（黒い線）まで、特定技能は在留期限（最長）までです。ページで追加した人は、ダウンロードしたExcelでは各種別の「追加枠」（5名まで）に入ります。</p>
+  <p class="note">バーは予定の在籍期間（転勤者2年・実習生3年など）で、帰国日が決まっている人は帰国日（黒い線）まで、特定技能は在留期限（最長）までです。ページで追加した人は、ダウンロードしたExcelでは各種別の「追加枠」（5名まで）に入ります。終了月（帰国日を入れた人は帰国日）を過ぎた人は、翌月から表に表示されなくなります（「満了・帰国した人も表示」で確認できます）。</p>
 </section>
 </div>
 <dialog id="dlg"><div id="dbody"></div></dialog>
@@ -177,9 +178,17 @@ function apply(st){
  EDITS=st.edits||{};
  NEW=(st.people||[]).map(v=>prep({...v,id:'new-'+v.docId,isNew:true,c:CATS.includes(v.c)?v.c:'技能実習'}));
  updated=st.updated||'';rebuild();render()}
+const gnorm=s=>String(s||'').normalize('NFKC').replace(/\s/g,'').replace(/(IMO|imo)/,'').replace(/（.*?）|\(.*?\)/g,'').replace(/\d+名$/,'').replace(/期生$/,'期');
+const gbase=s=>String(s||'').replace(/\s*\d+名$/,'');
 function rebuild(){
- BASE=BASE0.map(p=>{const e=EDITS[p.id];return prep(e?{...p,...e,edited:true}:{...p})});
- ALL=[];for(const c of CATS){ALL.push(...BASE.filter(p=>p.c===c));ALL.push(...NEW.filter(p=>p.c===c).sort((x,y)=>(x.g||'').localeCompare(y.g||'','ja')||(x.created||'').localeCompare(y.created||'')))}
+ BASE=BASE0.map(p=>{const e=EDITS[p.id];const q=prep(e?{...p,...e,edited:true}:{...p});q.gShow=gbase(q.g);return q});
+ ALL=[];for(const c of CATS){const out=BASE.filter(p=>p.c===c);
+  const nw=NEW.filter(p=>p.c===c).sort((x,y)=>(x.created||'').localeCompare(y.created||''));
+  const later=[];
+  for(const p of nw){let k=-1;for(let j=out.length-1;j>=0;j--)if(gnorm(out[j].g)&&gnorm(out[j].g)===gnorm(p.g)){k=j;break}
+   if(k>=0){p.gShow=out[k].gShow;out.splice(k+1,0,p)}else later.push(p)}
+  later.sort((x,y)=>(x.g||'').localeCompare(y.g||'','ja')||(x.created||'').localeCompare(y.created||''));
+  ALL.push(...out,...later)}
  counts=months.map(m=>{let n=0,f=0;for(const p of ALL)if(inMonth(p,m)){n++;if(p.s==='女')f++}return{n,f}});
  const m0=months[ci],LBL={'転勤者':'企業内転勤','特定技能':'特定技能','技能実習':'技能実習','育成就労':'育成就労'};
  const bc=CATS.map(c=>{let n=0,f=0;for(const p of ALL)if(p.c===c&&inMonth(p,m0)){n++;if(p.s==='女')f++}return{c,n,f}});
@@ -190,11 +199,15 @@ function rebuild(){
 let VS=0,VN=NM;
 const VIEWS=[['全期間（2025〜2032年）',0,NM],['2025〜2028年',0,48],['2027〜2030年',24,48],['2029〜2032年',48,48]];
 
-let fCat='全員',q='',onlyPre=false;
+let fCat='全員',q='',onlyPre=false,showEnded=false;
+const M0=new Date(T.getFullYear(),T.getMonth(),1);
+const endOf=p=>p.R||((p.c==='特定技能'&&p.V&&(!p.B||p.V>p.B))?p.V:p.B);
+const ended=p=>{const e=endOf(p);return !!(e&&e<M0)};
 const tools=$('tools');
 tools.innerHTML=['全員',...CATS].map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===fCat}">${c!=='全員'?`<span class="dot" style="background:var(${CAT[c][0]})"></span>`:''}${esc(c)}</button>`).join('')+
- `<button class="chip" type="button" id="pre" aria-pressed="false">入国前のみ</button><input type="search" id="q" placeholder="氏名・カタカナ・担当で検索" aria-label="氏名・カタカナ・担当で検索"><button class="chip" type="button" id="add" hidden>＋ 新規の方を追加</button><button class="chip" type="button" id="rl">↻ 最新にする</button><button class="chip" type="button" id="em">✎ 編集モード</button><select class="chip" id="vw" aria-label="表示期間">${VIEWS.map((v,k)=>`<option value="${k}">${v[0]}</option>`).join('')}</select>`;
+ `<button class="chip" type="button" id="pre" aria-pressed="false">入国前のみ</button><button class="chip" type="button" id="end" aria-pressed="false">満了・帰国した人も表示</button><input type="search" id="q" placeholder="氏名・カタカナ・担当で検索" aria-label="氏名・カタカナ・担当で検索"><button class="chip" type="button" id="add" hidden>＋ 新規の方を追加</button><button class="chip" type="button" id="rl">↻ 最新にする</button><button class="chip" type="button" id="em">✎ 編集モード</button><select class="chip" id="vw" aria-label="表示期間">${VIEWS.map((v,k)=>`<option value="${k}">${v[0]}</option>`).join('')}</select>`;
 tools.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){fCat=b.dataset.c;tools.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
+ if(e.target.closest('#end')){showEnded=!showEnded;e.target.closest('#end').setAttribute('aria-pressed',showEnded);render()}
  if(e.target.closest('#pre')){onlyPre=!onlyPre;e.target.closest('#pre').setAttribute('aria-pressed',onlyPre);render()}
  if(e.target.closest('#add'))openForm(null);
  if(e.target.closest('#rl'))refresh(true);
@@ -229,7 +242,7 @@ function render(){
  const cw=Math.max(3,(g.clientWidth-LCW-2)/VN);
  const TW=cw*VN;
  const lab=cw>=18?1:cw>=11?3:cw>=6?6:12;
- const rows=ALL.map((p,i)=>({p,i})).filter(({p})=>(fCat==='全員'||p.c===fCat)&&(!onlyPre||p.future)&&(!q||[p.n,p.j,p.kn,p.nk].join(' ').toLowerCase().includes(q)));
+ const rows=ALL.map((p,i)=>({p,i})).filter(({p})=>(showEnded||!ended(p))&&(fCat==='全員'||p.c===fCat)&&(!onlyPre||p.future)&&(!q||[p.n,p.j,p.kn,p.nk].join(' ').toLowerCase().includes(q)));
  const W=Array.from({length:VN},(_,k)=>VS+k);
  let h=`<table style="table-layout:fixed;width:${LCW+TW}px"><colgroup><col style="width:${LCW}px">${W.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th class="lc" rowspan="2"></th>`;
  for(let k=0;k<VN;){const i=VS+k,y=months[i].getFullYear(),n=Math.min(12-months[i].getMonth(),VN-k);h+=`<th class="yr num" colspan="${n}">${n*cw>=44?y+'年':n*cw>=24?String(y).slice(2):''}</th>`;k+=n}
@@ -237,9 +250,9 @@ function render(){
  let lastG='';
  const lines=W.filter(i=>months[i].getMonth()===0&&i>VS).map(i=>`<span class="ystart" style="left:${(i-VS)/VN*100}%"></span>`).join('');
  const nowc=curIdx>=VS&&curIdx<VS+VN?`<span class="nowcol" style="left:${(curIdx-VS)/VN*100}%;width:${Math.max(100/VN,0.4)}%"></span>`:'';
- for(const{p,i}of rows){const key=p.c+' '+(p.g||'');
-  if(key!==lastG){lastG=key;h+=`<tr class="grp"><td class="lc"><span class="dot" style="background:var(${(CAT[p.c]||CAT['技能実習'])[0]});margin-right:6px"></span>${esc(p.c)}　${esc(p.g||'')}</td><td colspan="${VN}"></td></tr>`}
-  h+=`<tr><td class="lc"><div class="pr"><span class="job">${esc(p.j)}</span><button class="nm" type="button" data-i="${i}" title="${esc(p.n)}"><span class="rn">${p.isNew?'<span class="newtag">追加</span>':''}${esc(p.n)}</span>${p.kn?`<span class="kn">${kanaHtml(p)}</span>`:''}</button>${stage(p,i)}</div></td><td colspan="${VN}"><div class="tl">${lines}${nowc}${bar(p)}</div></td></tr>`}
+ for(const{p,i}of rows){const gl=p.gShow||p.g||'';const key=p.c+' '+gl;
+  if(key!==lastG){lastG=key;h+=`<tr class="grp"><td class="lc"><span class="dot" style="background:var(${(CAT[p.c]||CAT['技能実習'])[0]});margin-right:6px"></span>${esc(p.c)}　${esc(gl)}${(()=>{const n=ALL.filter(x=>x.c===p.c&&(x.gShow||x.g||'')===gl&&x.n&&!x.n.includes('未定')).length;return n&&/期/.test(gl)?`　${n}名`:''})()}</td><td colspan="${VN}"></td></tr>`}
+  h+=`<tr><td class="lc"><div class="pr"><span class="job">${esc(p.j)}</span><button class="nm" type="button" data-i="${i}" title="${esc(p.n)}"><span class="rn">${p.isNew?'<span class="newtag">追加</span>':''}${ended(p)?'<span class="newtag" style="background:#888">満了</span>':''}${esc(p.n)}</span>${p.kn?`<span class="kn">${kanaHtml(p)}</span>`:''}</button>${stage(p,i)}</div></td><td colspan="${VN}"><div class="tl">${lines}${nowc}${bar(p)}</div></td></tr>`}
  if(!rows.length)h+=`<tr><td class="lc" style="padding:14px 10px;color:var(--mut)">該当する人はいません</td><td colspan="${VN}"></td></tr>`;
  const tot=(lbl,key,lim)=>{if(cw>=17)return`<tr class="tot"><td class="lc">${lbl}</td>`+W.map(i=>{const v=counts[i][key];return`<td class="num${v>lim?' over':''}" title="${ml(i)} ${v}名">${v||''}</td>`}).join('')+'</tr>';
   const mx=55;return`<tr class="tot"><td class="lc">${lbl}<span style="font-weight:400;color:var(--mut);font-size:11px">（棒の高さ・マウスで人数）</span></td>`+W.map(i=>{const v=counts[i][key];return`<td title="${ml(i)} ${v}名" style="vertical-align:bottom;padding:0 1px;height:34px"><div style="height:${Math.min(100,v/mx*100)}%;background:${v>lim?'#C00000':'var(--mut)'};opacity:${v>lim?1:.45};border-radius:1px"></div></td>`}).join('')+'</tr>'};
@@ -251,14 +264,15 @@ let rq=0;const gro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAn
 const dlg=$('dlg'),db=$('dbody');
 function openDetail(p){const col=CAT[p.c]||CAT['技能実習'];
  const f=[['担当業務',p.j],['性別',p.s],['入国前の状況',(STATE[p.id]??p.st)||(p.future?'未選択':'入国済')],['入国日',fmt(p.e)],['入社日',fmt(p.jn)],['予定の在籍期間',p.A?`${ym(p.a)} 〜 ${ym(p.b)||'—'}`:''],['在留期限（最長）',fmt(p.v)],['帰国日',fmt(p.r)],['備考/経歴',p.nt]];
- const acts=!CANW?'':p.isNew?`<button class="btn danger" type="button" id="del">削除</button><button class="btn ghost" type="button" id="ed">編集</button>`:`${p.edited?'<button class="btn ghost" type="button" id="rv">元に戻す</button>':''}<button class="btn ghost" type="button" id="ed">編集</button>`;
- db.innerHTML=`<div class="dh" style="background:var(${col[0]})"><h3>${esc(p.n)}</h3>${p.kn?`<div class="dn">${kanaHtml(p)}</div>`:''}<div>${esc(p.c)}　${esc(p.g||'')}${p.isNew?'　（ページで追加）':p.edited?'　（ページで変更）':''}</div></div><dl>${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)||'<span style="color:var(--mut)">—</span>'}</dd>`).join('')}</dl><div class="ferr" id="ferr"></div><div class="dfoot"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${acts}<button class="btn" type="button" id="cl">閉じる</button></span></div>`;
+ const acts=!CANW?'':`<button class="btn ghost" type="button" id="cpd">📋 コピー</button>`+(p.isNew?`<button class="btn danger" type="button" id="del">削除</button><button class="btn ghost" type="button" id="ed">編集</button>`:`${p.edited?'<button class="btn ghost" type="button" id="rv">元に戻す</button>':''}<button class="btn ghost" type="button" id="ed">編集</button>`);
+ db.innerHTML=`<div class="dh" style="background:var(${col[0]})"><h3>${esc(p.n)}</h3>${p.kn?`<div class="dn">${kanaHtml(p)}</div>`:''}<div>${esc(p.c)}　${esc(p.gShow||p.g||'')}${p.isNew?'　（ページで追加）':p.edited?'　（ページで変更）':''}</div></div><dl>${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)||'<span style="color:var(--mut)">—</span>'}</dd>`).join('')}</dl><div class="ferr" id="ferr"></div><div class="dfoot"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${acts}<button class="btn" type="button" id="cl">閉じる</button></span></div>`;
  db.dataset.id=p.id;if(!dlg.open)dlg.showModal();$('cl').focus()}
 g.addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)openDetail(ALL[+b.dataset.i])});
 db.addEventListener('click',async e=>{const id=e.target.id;
  if(id==='cl'||id==='fc'){dlg.close();return}
  const p=ALL.find(x=>x.id===db.dataset.id);if(!p)return;
  if(id==='ed')openForm(p);
+ if(id==='cpd'){CLIP=clipFromP(p);$('ferr').textContent='コピーしました。ほかの人の「編集」か「＋ 新規の方を追加」で「貼り付け」を押してください。';return}
  if(id==='del'||id==='rv'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=id==='del'?'本当に削除':'本当に元に戻す';return}
   e.target.disabled=true;
   try{const r=id==='del'?await api({action:'deletePerson',docId:p.docId}):await api({action:'revert',id:p.id});apply(r.state);dlg.close()}
@@ -268,12 +282,16 @@ const msgOf=err=>err&&err.code==='auth'?'編集用パスワードが違うか、
 
 /* form */
 const mv=s=>s?s.slice(0,7):'';
+let CLIP=null;
+const CF=[['e','入国日',1],['jn','入社日',1],['a','開始月',1],['b','終了月',1],['v','在留期限',1],['r','帰国日',1],['j','担当業務',0],['nt','備考/経歴',0],['cg','種別・期（新規追加のとき）',1]];
+const clipFromP=p=>({src:p.n,vals:{e:fmt(p.e),jn:p.jn||'',a:mv(p.a),b:mv(p.b),v:p.v||'',r:p.r||'',j:p.j||'',nt:p.nt||'',c:p.c,g:p.gShow||p.g||''}});
 function openForm(p){const base=!!(p&&!p.isNew);const v=p||{c:'技能実習',g:'',j:'',n:'',s:'',e:'',jn:'',a:'',b:'',v:'',r:'',nt:''};
  const opt=(arr,cur)=>arr.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(x||'—')}</option>`).join('');
  db.innerHTML=`<div class="dh" style="background:#4c8dff"><h3>${base?'内容を編集':p?'追加した人を編集':'新規の方を追加'}</h3><div>保存すると全員の画面とExcelのダウンロードに反映されます</div></div>
  <form id="pf" class="fm" novalidate>
+ <div class="clipbar" id="clipbar"></div>
  <label>種別<select name="c"${base?' disabled':''}>${opt(CATS,v.c)}</select></label>
- <label>期<input name="g" value="${esc(v.g)}" placeholder="例：14期生" maxlength="20"${base?' disabled':''}></label>
+ <label>期<input name="g" list="glist" value="${esc(v.gShow||v.g)}" placeholder="例：1期生（一覧から選べます）" maxlength="20"${base?' disabled':''}><datalist id="glist"></datalist></label>
  <label class="w">氏名（ローマ字） <span class="req">必須</span><input name="n" value="${esc(v.n)}" required maxlength="60" placeholder="名簿と同じ表記（例：DELA CRUZ JUAN SANTOS）"></label>
  <label>カタカナ名<input name="kn" value="${esc(v.kn||'')}" maxlength="60" placeholder="例：デラクルス フアン サントス"></label>
  <label>カタカナで太字にする部分<input name="nk" value="${esc(v.nk||'')}" maxlength="40" placeholder="空欄なら自動（例：チャーリート）"></label>
@@ -291,8 +309,17 @@ function openForm(p){const base=!!(p&&!p.isNew);const v=p||{c:'技能実習',g:'
  db.dataset.id=p?p.id:'';if(!dlg.open)dlg.showModal();
  const fm=$('pf');fm.n.focus();
  let autoB=!v.b;
+ const drawClip=()=>{const cb=$('clipbar');
+  cb.innerHTML=`<div class="cbtns"><button class="btn ghost sm" type="button" id="cp">📋 この入力内容をコピー</button>${CLIP?`<button class="btn sm" type="button" id="ps">📥 貼り付け</button><span class="csrc">コピー元：${esc(CLIP.src||'（名前なし）')}</span>`:'<span class="csrc">同じ内容を何人にも入れるときは、1人分を入れてコピーし、ほかの人の編集画面で貼り付けます</span>'}</div>`+
+   (CLIP?`<div class="cfs">${CF.filter(([k])=>!(k==='cg'&&base)).map(([k,l,on])=>`<label class="cf"><input type="checkbox" data-k="${k}"${on?' checked':''}>${l}</label>`).join('')}</div>`:'');
+  $('cp').onclick=()=>{CLIP={src:fm.n.value.trim(),vals:{e:fm.e.value,jn:fm.jn.value,a:fm.a.value,b:fm.b.value,v:fm.v.value,r:fm.r.value,j:fm.j.value,nt:fm.nt.value,c:fm.c.value,g:fm.g.value}};drawClip();$('ferr').textContent='コピーしました。ほかの人の編集画面（または新規追加）で「貼り付け」を押してください。'};
+  if(CLIP)$('ps').onclick=()=>{const ks=[...cb.querySelectorAll('input[data-k]:checked')].map(x=>x.dataset.k);
+   for(const k of ks){if(k==='cg'){if(!base){fm.c.value=CLIP.vals.c;fm.g.value=CLIP.vals.g}}else if(fm[k])fm[k].value=CLIP.vals[k]||''}
+   if(ks.includes('b'))autoB=false;$('ferr').textContent='貼り付けました。内容を確認して「保存」を押してください。'}};
+ drawClip();
  const pe=t=>{t=t.trim();const m=t.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);if(!m)return t;const d=new Date(+m[1],+m[2]-1,+m[3]);return isNaN(d)?t:iso(d)};
  const fill=()=>{const a=fm.a.value,d=DUR[fm.c.value];if(!autoB||!a||!d)return;const[y,m]=a.split('-').map(Number);const e=new Date(y,m-1+d,1);fm.b.value=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}`};
+ const gl=()=>{const seen=[...new Set(BASE.filter(x=>x.c===fm.c.value).map(x=>gbase(x.g)).filter(x=>x&&x!=='追加枠'))];$('glist').innerHTML=seen.map(x=>`<option value="${esc(x)}">`).join('')};gl();fm.c.addEventListener('change',gl);
  fm.b.addEventListener('input',()=>{autoB=false});fm.a.addEventListener('input',fill);fm.c.addEventListener('change',fill);
  $('fs').onclick=async ev=>{const er=$('ferr');const n=fm.n.value.trim();
   if(!n){er.textContent='氏名を入力してください';fm.n.focus();return}
@@ -362,7 +389,7 @@ async function buildXlsx(){const s=atob(XLSX),u=new Uint8Array(s.length);for(let
  z.file(f,x);return{blob:await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),overflow}}
 $('dl').addEventListener('click',async()=>{const b=$('dl'),m=$('dlmsg');b.disabled=true;m.textContent='作成しています…';
  try{await refresh(false);const{blob,overflow}=await buildXlsx();const d=new Date();
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`実習生・研修生_在籍中・予定スケジュール_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`在籍者管理・出入国スケジュール_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   m.textContent=overflow?`ダウンロードしました（追加枠が足りず ${overflow}名 はExcelに入っていません）`:'ダウンロードしました（A3用紙1枚に収まる印刷設定）'}
  catch(e){m.textContent='Excelを作れませんでした。もう一度お試しください。'}finally{b.disabled=false}});
