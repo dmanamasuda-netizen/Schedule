@@ -265,7 +265,7 @@ let rq=0;const gro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAn
 const dlg=$('dlg'),db=$('dbody');
 function openDetail(p){const col=CAT[p.c]||CAT['技能実習'];
  const f=[['担当業務',p.j],['性別',p.s],['入国前の状況',(STATE[p.id]??p.st)||(p.future?'未選択':'入国済')],['入国日',fmt(p.e)],['入社日',fmt(p.jn)],['予定の在籍期間',p.A?`${ym(p.a)} 〜 ${ym(p.b)||'—'}`:''],['在留期限（最長）',fmt(p.v)],['帰国日',fmt(p.r)],['備考/経歴',p.nt]];
- const acts=!CANW?'':`<button class="btn ghost" type="button" id="cpd">📋 コピー</button>${CLIP&&CLIP.src!==p.n?'<button class="btn" type="button" id="psd">📥 貼り付け</button>':''}`+(p.isNew?`<button class="btn danger" type="button" id="del">削除</button><button class="btn ghost" type="button" id="ed">編集</button>`:`${p.edited?'<button class="btn ghost" type="button" id="rv">元に戻す</button>':''}<button class="btn ghost" type="button" id="ed">編集</button>`);
+ const acts=!CANW?'':(p.isNew?`<button class="btn danger" type="button" id="del">削除</button><button class="btn ghost" type="button" id="ed">編集</button>`:`${p.edited?'<button class="btn ghost" type="button" id="rv">元に戻す</button>':''}<button class="btn ghost" type="button" id="ed">編集</button>`);
  db.innerHTML=`<div class="dh" style="background:var(${col[0]})"><h3>${esc(p.n)}</h3>${p.kn?`<div class="dn">${kanaHtml(p)}</div>`:''}<div>${esc(p.c)}　${esc(p.gShow||p.g||'')}${p.isNew?'　（ページで追加）':p.edited?'　（ページで変更）':''}</div></div><dl>${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)||'<span style="color:var(--mut)">—</span>'}</dd>`).join('')}</dl><div class="ferr" id="ferr"></div><div class="dfoot"><span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${acts}<button class="btn" type="button" id="cl">閉じる</button></span></div>`;
  db.dataset.id=p.id;if(!dlg.open)dlg.showModal();$('cl').focus()}
 g.addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)openDetail(ALL[+b.dataset.i])});
@@ -312,7 +312,7 @@ function openForm(p){const base=!!(p&&!p.isNew);const v=p||{c:'技能実習',g:'
  const fm=$('pf');fm.n.focus();
  let autoB=!v.b;
  const drawClip=()=>{const cb=$('clipbar');
-  cb.innerHTML=`<div class="cbtns"><button class="btn ghost sm" type="button" id="cp">📋 この入力内容をコピー</button>${CLIP?`<button class="btn sm" type="button" id="ps">📥 貼り付け</button><span class="csrc">コピー元：${esc(CLIP.src||'（名前なし）')}</span>`:'<span class="csrc">同じ内容を何人にも入れるときは、1人分を入れてコピーし、ほかの人の編集画面で貼り付けます</span>'}</div>`+
+  cb.innerHTML=`<div class="cbtns"><button class="btn ghost sm" type="button" id="cp">📋 コピー</button>${CLIP?`<button class="btn sm" type="button" id="ps">📥 貼り付け</button><span class="csrc">コピー元：${esc(CLIP.src||'（名前なし）')}</span>`:'<span class="csrc">同じ内容を何人にも入れるときは、1人分を入れてコピーし、ほかの人の編集画面で貼り付けます</span>'}</div>`+
    (CLIP?`<div class="cfs">${CF.filter(([k])=>!(k==='cg'&&base)).map(([k,l,on])=>`<label class="cf"><input type="checkbox" data-k="${k}"${on?' checked':''}>${l}</label>`).join('')}</div>`:'');
   $('cp').onclick=()=>{CLIP={src:fm.n.value.trim(),vals:{e:fm.e.value,jn:fm.jn.value,a:fm.a.value,b:fm.b.value,v:fm.v.value,r:fm.r.value,j:fm.j.value,nt:fm.nt.value,c:fm.c.value,g:fm.g.value}};drawClip();$('ferr').textContent='コピーしました。ほかの人の編集画面（または新規追加）で「貼り付け」を押してください。'};
   if(CLIP)$('ps').onclick=()=>{const ks=[...cb.querySelectorAll('input[data-k]:checked')].map(x=>x.dataset.k);
